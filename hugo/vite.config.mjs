@@ -137,7 +137,11 @@ export default defineConfig(async ({ command }) => ({
         codeSplitting: {
           groups: [
             // loaded lazily on the first error only (src/js/sentry.js)
-            { name: 'vendor~sentry', test: /node_modules[\\/]@sentry/, priority: 2 },
+            {
+              name: 'vendor~sentry',
+              test: /node_modules[\\/]@sentry|src[\\/]js[\\/]sentry-sdk/,
+              priority: 2,
+            },
             { name: 'vendor', test: /node_modules/, priority: 1 },
           ],
         },

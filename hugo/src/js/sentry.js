@@ -13,7 +13,7 @@ function getError(event) {
 async function handleException(event) {
   try {
     if (sentryLoading === undefined) {
-      sentryLoading = import('@sentry/browser').then((Sentry) => {
+      sentryLoading = import('./sentry-sdk').then((Sentry) => {
         Sentry.init({
           dsn: 'https://86c7b8de1ad3cf69978fdf409a776f28@o510231.ingest.us.sentry.io/4508265848897536',
           enabled: import.meta.env.PROD || __ENABLE_SENTRY__,
