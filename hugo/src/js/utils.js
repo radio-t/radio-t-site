@@ -76,3 +76,13 @@ export function everyWhileVisible(visibleMs, hiddenMs, fn) {
     document.removeEventListener('visibilitychange', schedule);
   };
 }
+
+// open external links in a new tab
+export function externalLinksInNewTab() {
+  for (const link of document.links) {
+    if (link.hostname !== window.location.hostname) {
+      link.rel = link.rel.length ? `${link.rel} noopener` : 'noopener';
+      link.target = '_blank';
+    }
+  }
+}

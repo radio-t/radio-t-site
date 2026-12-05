@@ -55,6 +55,21 @@ test.describe('mobile navbar', () => {
   });
 });
 
+test('mobile: a sidebar comment link for the episode on screen closes the sidebar', async ({
+  page,
+}) => {
+  const episode = '/p/2026/11/28/podcast-1040/';
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto(episode);
+  await settle(page);
+  await page.locator('.navbar-btn-sidebar-toggle').click();
+  await expect(page.locator('body')).toHaveClass(/sidebar-open/);
+  await page.locator(`.last-comments-list-item a[href^="${episode}#"]`).first().click();
+  await expect(page).toHaveURL(/podcast-1040\/#remark42__comment-/);
+  await expect(page.locator('body')).not.toHaveClass(/sidebar-open/);
+  await expect(page.locator('.page-sidebar-backdrop')).toBeHidden();
+});
+
 test.describe('search', () => {
   test('opens, shows highlighted results, navigates, closes on Escape', async ({ page }) => {
     await page.goto('/');
@@ -212,7 +227,7 @@ test.describe('home & archives', () => {
     await scrollsTo(years - 1);
     await scrollsTo(0);
 
-    // still works on the page restored from the Turbolinks cache
+    // still works on the page restored from the navigation cache
     await page
       .locator('#navbar .nav-link', { hasText: /подкасты/i })
       .first()

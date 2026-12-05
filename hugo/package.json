@@ -7,7 +7,7 @@
     "hugo:no-live": "cross-env-shell hugo serve --minify --disableLiveReload --port ${HUGO_PORT:-1313}",
     "dev": "cross-env NODE_ENV=development run-p dev:vite hugo",
     "dev:vite": "vite",
-    "dev:turbo": "cross-env NODE_ENV=development VITE_TURBO=1 run-p dev:vite hugo:no-live",
+    "dev:nav": "cross-env NODE_ENV=development VITE_NAV=1 run-p dev:vite hugo:no-live",
     "serve": "run-s build hugo",
     "size": "npm run build && size-limit",
     "prod": "npm run build",
@@ -33,7 +33,6 @@
     "quicklink": "^3.0.2",
     "sass-embedded": "^1.108.2",
     "stimulus": "^1.1.1",
-    "turbolinks": "^5.2.0",
     "vite": "^8.4.1"
   },
   "devDependencies": {

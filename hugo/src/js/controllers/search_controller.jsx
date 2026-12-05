@@ -42,7 +42,7 @@ export default class extends Controller {
 
   initialize() {
     super.initialize();
-    document.addEventListener('turbolinks:before-cache', () => {
+    document.addEventListener('nav:before-cache', () => {
       this.element.classList.remove('search-open');
     });
     this.Mark = new Mark(this.resultTarget);

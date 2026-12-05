@@ -66,8 +66,8 @@ function LastComments() {
 
   useEffect(() => {
     updateComments();
-    document.addEventListener('turbolinks:visit', updateComments);
-    return () => document.removeEventListener('turbolinks:visit', updateComments);
+    document.addEventListener('nav:visit', updateComments);
+    return () => document.removeEventListener('nav:visit', updateComments);
   }, [updateComments]);
 
   return (

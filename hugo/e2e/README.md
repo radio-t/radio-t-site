@@ -27,11 +27,11 @@ Failure report: `npx playwright show-report e2e/playwright-report`; traces are i
   desktop (1280), light mobile (390) and dark mobile. Long post lists are capped at 3200px.
   Chromium only (baselines for every browser would bloat the repo): `tests/__screenshots__/chromium/`.
 - `tests/player.spec.ts`: player play/pause, time-label seek, ±15s, rate, mute, saved
-  progress, close, playback across Turbolinks navigation, live stream.
+  progress, close, playback across in-place navigation, live stream.
 - `tests/sentry.spec.ts`: the first JS error lazy-loads the Sentry chunk and sends the report (stubbed).
 - `tests/ui.spec.ts`: theme toggle/persistence, mobile menu, search, comment counters,
   last comments, avatars, remark42 embed, pagination, archives, online countdown.
-- `tests/navigation.spec.ts`: Turbolinks in-place page swaps (controllers re-connect, back/forward,
+- `tests/navigation.spec.ts`: in-place page swaps (`src/js/nav.js`: controllers re-connect, back/forward, scroll restore, fallbacks,
   theme and comments embed across navigation) and quicklink prefetch, including `[noprefetch]`.
 - Every test fails on JS errors and on any third-party request that has no stub.
 

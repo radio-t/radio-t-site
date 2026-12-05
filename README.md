@@ -39,10 +39,10 @@ cd hugo
 npm install
 
 # разработка на localhost:1313 (hugo), ассеты с Vite dev server (localhost:5173, HMR)
-# с hugo LiveReload, без turbolinks
+# с hugo LiveReload, без навигации без перезагрузки (src/js/nav.js)
 npm run dev
-# без hugo LiveReload, с turbolinks
-npm run dev:turbo
+# без hugo LiveReload, с навигацией
+npm run dev:nav
 
 # сборка для prod (Vite)
 # результаты сборки:

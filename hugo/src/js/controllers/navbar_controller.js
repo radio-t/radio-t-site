@@ -5,7 +5,7 @@ export default class extends Controller {
 
   initialize() {
     super.initialize();
-    document.addEventListener('turbolinks:before-cache', () => {
+    document.addEventListener('nav:before-cache', () => {
       this.element.classList.remove('navbar-open');
     });
     this.element.querySelectorAll('.nav-item').forEach((item, index) => {

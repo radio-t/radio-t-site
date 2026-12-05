@@ -51,7 +51,7 @@
       };
     });
 
-  document.addEventListener('turbolinks:load', () => {
+  document.addEventListener('nav:load', () => {
     insert();
   });
 })(window, window.RADIOT_THEMES);

@@ -116,7 +116,7 @@ test('close hides player and stops audio', async ({ page }) => {
   expect((await audioState(page)).paused).toBe(true);
 });
 
-test('audio keeps playing across Turbolinks navigation', async ({ page }) => {
+test('audio keeps playing across in-place navigation', async ({ page }) => {
   await startPlaying(page);
   await page.evaluate(() => ((window as any).__sameDocument = true));
   await page

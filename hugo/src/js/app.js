@@ -1,10 +1,13 @@
 import './sentry';
 import './stimulus';
-import { startTurbolinks } from './turbolinks';
+import { startNav, onFirstLoad } from './nav';
+import { externalLinksInNewTab } from './utils';
 import { startQuicklink } from './quicklink';
 
-// dev runs without Turbolinks unless VITE_TURBO=1 (`npm run dev:turbo`), so HMR stays simple
-if (import.meta.env.PROD || import.meta.env.VITE_TURBO) {
-  startTurbolinks();
+// dev runs without in-place navigation unless VITE_NAV=1 (`npm run dev:nav`), so HMR stays simple
+if (import.meta.env.PROD || import.meta.env.VITE_NAV) {
+  startNav();
+  document.addEventListener('nav:load', externalLinksInNewTab);
+  onFirstLoad();
   startQuicklink();
 }

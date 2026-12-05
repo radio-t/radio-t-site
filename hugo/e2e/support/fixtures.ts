@@ -31,8 +31,10 @@ export const test = base.extend<{ theme: Theme; frozenClock: boolean; guard: voi
       else await page.clock.install({ time: NOW });
       page.on('pageerror', (e) => errors.push(`pageerror: ${e.message}`));
       page.on('console', (m) => {
-        // aborted third-party requests are reported via `unexpected` instead
-        if (m.type() === 'error' && !/Failed to load resource|ERR_BLOCKED_BY_CLIENT/.test(m.text()))
+        // aborted third-party requests are reported via `unexpected` instead; <link rel=preconnect>
+        // bypasses page.route, and without network WebKit logs its DNS failure (/1000/ page)
+        const noise = /Failed to load resource|ERR_BLOCKED_BY_CLIENT|Failed to preconnect/;
+        if (m.type() === 'error' && !noise.test(m.text()))
           errors.push(`console.error: ${m.text()}`);
       });
       await use();
