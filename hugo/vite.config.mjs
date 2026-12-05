@@ -90,7 +90,7 @@ export default defineConfig(async ({ command }) => ({
   base: command === 'build' ? '/build/' : '/', // dev: the templates point at the dev server root
   publicDir: command === 'serve' ? 'static' : false, // dev: CSS url('/images/...') resolve here
   define: { __ENABLE_SENTRY__: JSON.stringify(!!process.env.ENABLE_SENTRY) },
-  oxc: { jsx: { runtime: 'classic', pragma: 'h', pragmaFrag: 'Fragment' } },
+  oxc: { jsx: { runtime: 'classic', pragma: 'h' } }, // h from src/js/dom.js: JSX builds real DOM
   css: {
     postcss: { plugins: command === 'build' ? [purge] : [] },
     preprocessorOptions: {

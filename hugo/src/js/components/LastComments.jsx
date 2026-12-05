@@ -1,5 +1,4 @@
-import { h } from 'preact';
-import { useCallback, useEffect, useState } from 'preact/hooks';
+import { h } from '../dom';
 import { fetchJSON } from '../http-get';
 import { formatDateTime, timeAgo } from '../dates';
 import { getTextSnippet } from '../utils';
@@ -47,31 +46,25 @@ function Comment({ comment }) {
   );
 }
 
-function LastComments() {
-  const [comments, setComments] = useState([]);
-
-  const updateComments = useCallback(async () => {
+// renders the latest comments into `el`, refreshed on every page navigation
+export default function renderLastComments(el) {
+  const update = async () => {
     try {
       const data = await fetchJSON('https://remark42.radio-t.com/api/v1/last/30?site=radiot');
-      setComments(data);
+      el.textContent = ''; // not replaceChildren(): needs Chrome 86 / Firefox 78
+      el.append(
+        <div className="last-comments-list">
+          {data.map((comment) => (
+            <Comment comment={comment} key={comment.id} />
+          ))}
+        </div>
+      );
     } catch (e) {
-      //
+      // keep what is shown
     }
-  }, [setComments]);
-
-  useEffect(() => {
-    updateComments();
-    document.addEventListener('nav:visit', updateComments);
-    return () => document.removeEventListener('nav:visit', updateComments);
-  }, [updateComments]);
-
-  return (
-    <div className="last-comments-list">
-      {comments.map((comment) => (
-        <Comment comment={comment} key={comment.id} />
-      ))}
-    </div>
-  );
+  };
+  el.textContent = '';
+  el.append(<div className="last-comments-list" />);
+  update();
+  document.addEventListener('nav:visit', update);
 }
-
-export default LastComments;

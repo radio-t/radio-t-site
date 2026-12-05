@@ -1,7 +1,6 @@
-import { h, render } from 'preact';
+import { h, highlight } from '../dom';
 import { formatDate } from '../dates';
 import { debounce } from 'es-toolkit';
-import Mark from 'mark.js';
 import Controller from '../base_controller';
 import { fetchJSON } from '../http-get';
 
@@ -42,7 +41,6 @@ export default class extends Controller {
     document.addEventListener('nav:before-cache', () => {
       this.element.classList.remove('search-open');
     });
-    this.Mark = new Mark(this.resultTarget);
   }
 
   closeFromBackdrop(e) {
@@ -64,7 +62,7 @@ export default class extends Controller {
   }
 
   destroy() {
-    render(null, this.resultTarget);
+    this.resultTarget.textContent = ''; // not replaceChildren(): needs Chrome 86 / Firefox 78
   }
 
   makeSearchRequest = debounce(async (query) => {
@@ -75,8 +73,8 @@ export default class extends Controller {
     if (this.searchQuery !== query) return;
     this.destroy();
     this.scrollTarget.scrollTo(0, 0);
-    render(<Results results={data} />, this.resultTarget);
-    this.Mark.mark(query);
+    this.resultTarget.append(<Results results={data} />);
+    highlight(this.resultTarget, query);
     this.dispatchEvent(
       document,
       new CustomEvent('quicklink', { detail: { el: this.resultTarget } })

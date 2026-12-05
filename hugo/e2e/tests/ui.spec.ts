@@ -96,6 +96,31 @@ test.describe('search', () => {
   });
 });
 
+test('search highlights accented letters (café for cafe), like mark.js did', async ({ page }) => {
+  await page.route('https://radio-t.com/site-api/search**', (route) =>
+    route.fulfill({
+      json: [
+        {
+          url: 'https://radio-t.com/p/2026/11/28/podcast-1040/',
+          title: 'Радио-Т 1040',
+          date: '2026-11-28T17:22:17Z',
+          image: 'https://radio-t.com/images/radio-t/rt1040.jpg',
+          show_notes: 'Обсуждаем Café Résumé и Pokémon Go.',
+        },
+      ],
+    })
+  );
+  await page.goto('/');
+  await settle(page);
+  await page.locator('[data-action="click->search#toggle"]').click();
+  await page.locator('#page-search-input').fill('cafe resume pokemon');
+  await expect(page.locator('.page-search-list-item mark')).toHaveText([
+    'Café',
+    'Résumé',
+    'Pokémon',
+  ]);
+});
+
 test.describe('comments', () => {
   test('counters show pluralised counts', async ({ page }) => {
     await page.goto('/');
@@ -278,6 +303,26 @@ test.describe('online countdown', () => {
     );
     await expect(page.locator('.banner-online')).toHaveClass(/is-online/);
   });
+});
+
+// the build targets Chrome 80 / Firefox 72 (vite.config.mjs): no DOM APIs newer than that
+test('sidebar and search work without replaceChildren (Chrome < 86, Firefox < 78)', async ({
+  page,
+  context,
+}) => {
+  await context.addInitScript(() => {
+    for (const proto of [Element.prototype, Document.prototype, DocumentFragment.prototype]) {
+      delete (proto as any).replaceChildren;
+    }
+  });
+  await page.goto('/');
+  await settle(page);
+  await expect(page.locator('.last-comments-list-item')).toHaveCount(4);
+  await page.locator('[data-action="click->search#toggle"]').click();
+  await page.locator('#page-search-input').fill('web');
+  await expect(page.locator('.page-search-list-item')).toHaveCount(2);
+  await page.locator('#page-search-input').fill('');
+  await expect(page.locator('.page-search-list-item')).toHaveCount(0);
 });
 
 test('external links open in a new tab', async ({ page }) => {

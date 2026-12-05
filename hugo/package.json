@@ -26,8 +26,6 @@
     "cross-env": "^10.1.0",
     "es-toolkit": "^1.53.2",
     "esbuild": "^0.28.2",
-    "mark.js": "^8.11.1",
-    "preact": "^11.2.0",
     "purgecss-from-html": "^9.1.0",
     "quicklink": "^3.0.2",
     "sass-embedded": "^1.108.2",
