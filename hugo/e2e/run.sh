@@ -18,7 +18,7 @@ exec docker run --rm --init --ipc=host \
   "$IMAGE" sh -c '
     set -e
     stamp=node_modules/.lock-sha
-    sha=$(sha1sum package-lock.json | cut -d" " -f1)
+    sha=$(node -v)-$(sha1sum package-lock.json | cut -d" " -f1)  # node version: native modules
     if [ "$(cat $stamp 2>/dev/null)" != "$sha" ]; then
       npm ci --no-audit --no-fund
       echo "$sha" > $stamp

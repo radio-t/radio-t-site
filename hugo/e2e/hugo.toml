@@ -7,7 +7,7 @@
 [[module.mounts]]
   source = "data"
   target = "data"
-  excludeFiles = ["rss/**"]
+  files = ["! rss/**"]
 
 [[module.mounts]]
   source = "layouts"

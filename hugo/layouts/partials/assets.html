@@ -16,17 +16,17 @@
   <script>
     window.RADIOT_THEMES = {
       light: [
-        '/build{{ index .Site.Data.manifest "/vendor.css" | safeJS }}',
-        '/build{{ index .Site.Data.manifest "/app.css" | safeJS }}',
+        '/build{{ index hugo.Data.manifest "/vendor.css" | safeJS }}',
+        '/build{{ index hugo.Data.manifest "/app.css" | safeJS }}',
       ],
       dark: [
-        '/build{{ index .Site.Data.manifest "/vendor-dark.css" | safeJS }}',
-        '/build{{ index .Site.Data.manifest "/app-dark.css" | safeJS }}',
+        '/build{{ index hugo.Data.manifest "/vendor-dark.css" | safeJS }}',
+        '/build{{ index hugo.Data.manifest "/app-dark.css" | safeJS }}',
       ],
     };
   </script>
   <script>{{ readFile "static/build/inline.js" | safeJS }}</script>
-  <script src="/build{{ index .Site.Data.manifest "/manifest.js" }}" defer></script>
-  <script src="/build{{ index .Site.Data.manifest "/vendor.js" }}" defer></script>
-  <script src="/build{{ index .Site.Data.manifest "/app.js" }}" defer></script>
+  <script src="/build{{ index hugo.Data.manifest "/manifest.js" }}" defer></script>
+  <script src="/build{{ index hugo.Data.manifest "/vendor.js" }}" defer></script>
+  <script src="/build{{ index hugo.Data.manifest "/app.js" }}" defer></script>
 {{ end }}

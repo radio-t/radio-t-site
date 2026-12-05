@@ -1,7 +1,8 @@
-FROM node:22-alpine AS build
+FROM node:26-alpine AS build
 
 WORKDIR /app
-COPY hugo/package.json hugo/package-lock.json ./
+RUN npm install -g npm@12
+COPY hugo/package.json hugo/package-lock.json hugo/.npmrc ./
 RUN npm ci --omit=dev --omit optional
 
 ARG DO_NOT_MINIFY
@@ -29,7 +30,7 @@ RUN \
     echo "CDT" > /etc/timezone && date && \
     rm -rf /var/cache/apk/*
 
-ENV HUGO_VER=0.160.1
+ENV HUGO_VER=0.171.0
 ADD https://github.com/gohugoio/hugo/releases/download/v${HUGO_VER}/hugo_${HUGO_VER}_linux-amd64.tar.gz /tmp/hugo.tar.gz
 RUN \
     cd /tmp && tar -zxf hugo.tar.gz && ls -la && \
