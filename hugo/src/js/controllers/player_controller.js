@@ -336,6 +336,8 @@ export default class extends Controller {
   }
 
   onDurationchange() {
+    // live stream: Infinity, keep the '--:--:--' placeholder
+    if (!Number.isFinite(this.audioTarget.duration)) return;
     this.seekTarget.max = this.audioTarget.duration;
     this.durationTarget.textContent = composeTime(this.audioTarget.duration);
   }

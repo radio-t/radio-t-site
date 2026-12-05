@@ -27,6 +27,15 @@ test.describe('theme', () => {
     expect(await linkMedia(page, 'light')).toEqual(['none', 'none']);
   });
 
+  test('double-click on the toggle keeps one theme enabled', async ({ page }) => {
+    await page.goto('/');
+    await settle(page);
+    await page.locator('[data-controller="theme"]').dblclick();
+    await page.waitForTimeout(300); // the old theme is disabled after a delay
+    expect(await linkMedia(page, 'light')).toEqual(['', '']);
+    expect(await linkMedia(page, 'dark')).toEqual(['none', 'none']);
+  });
+
   test('follows system preference when nothing saved', async ({ page, context }) => {
     await context.addInitScript(() => localStorage.removeItem('theme'));
     await page.emulateMedia({ colorScheme: 'dark' });

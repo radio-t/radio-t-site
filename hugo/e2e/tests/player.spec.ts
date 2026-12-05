@@ -188,3 +188,40 @@ test('live stream plays at 1x and the episode keeps its own rate', async ({ page
   await expect.poll(async () => (await audioState(page)).rate).toBe(1.5);
   await expect(rate).toHaveText('1.5');
 });
+
+// a real Icecast stream has no length: browsers report duration Infinity (the stub mp3 has one)
+test('live stream with infinite duration plays without errors', async ({ page, context }) => {
+  await context.addInitScript(() => {
+    const desc = Object.getOwnPropertyDescriptor(HTMLMediaElement.prototype, 'duration')!;
+    Object.defineProperty(HTMLMediaElement.prototype, 'duration', {
+      get() {
+        const d = desc.get!.call(this);
+        return this.src.startsWith('https://stream.radio-t.com') && !isNaN(d) ? Infinity : d;
+      },
+    });
+  });
+  await page.clock.setSystemTime(new Date('2026-12-05T21:00:00Z'));
+  await page.goto('/');
+  await settle(page);
+  await page.locator('.banner-online-play-button').click();
+  await expect.poll(async () => (await audioState(page)).paused).toBe(false);
+  expect(await audio(page).evaluate((a: HTMLAudioElement) => a.duration)).toBe(Infinity);
+  await expect(player(page).locator('.player-duration')).toHaveText('--:--:--');
+  await page.waitForTimeout(1500); // a few timeupdates
+});
+
+test('dragging the seek slider shows and seeks to that time', async ({ page }) => {
+  await startPlaying(page);
+  await player(page).locator('.player-play').click(); // paused: no timeupdate fixes the label
+  await expect.poll(async () => (await audioState(page)).paused).toBe(true);
+  // label right after the input event, before the (debounced) seek and its timeupdate
+  const label = await page.evaluate(() => {
+    const seek = document.querySelector<HTMLInputElement>('input[data-target="player.seek"]')!;
+    seek.value = '3725';
+    seek.dispatchEvent(new Event('input', { bubbles: true }));
+    return document.querySelector('#player .player-time')!.textContent;
+  });
+  expect(label).toBe('01:02:05');
+  await player(page).locator('input[data-target="player.seek"]').dispatchEvent('change');
+  await expect.poll(async () => Math.floor((await audioState(page)).time)).toBe(3725);
+});

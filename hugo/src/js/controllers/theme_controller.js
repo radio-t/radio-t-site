@@ -21,12 +21,13 @@ export default class extends Controller {
   }
 
   enableStylesheet(link, enable) {
-    // link.media = enable ? '' : 'none';
+    // a quick second toggle must cancel the pending disable, or both themes end up off
+    clearTimeout(link.disableTimer);
     if (enable) {
       link.media = '';
     } else {
       // Delay disabling to prevent FOUC
-      setTimeout(() => (link.media = 'none'), 100);
+      link.disableTimer = setTimeout(() => (link.media = 'none'), 100);
     }
   }
 
