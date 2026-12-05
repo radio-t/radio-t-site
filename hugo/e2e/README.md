@@ -23,6 +23,8 @@ Failure report: `npx playwright show-report e2e/playwright-report`; traces are i
   progress, close, playback across Turbolinks navigation, live stream.
 - `tests/ui.spec.ts`: theme toggle/persistence, mobile menu, search, comment counters,
   last comments, avatars, remark42 embed, pagination, archives, online countdown.
+- `tests/navigation.spec.ts`: Turbolinks in-place page swaps (controllers re-connect, back/forward,
+  theme and comments embed across navigation) and quicklink prefetch, including `[noprefetch]`.
 - Every test fails on JS errors and on any third-party request that has no stub.
 
 ## Determinism
