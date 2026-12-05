@@ -25,10 +25,38 @@ const minutesAgo = (m: number) => new Date(NOW.getTime() - m * 60_000).toISOStri
 const avatar = (n: number) => `https://remark42.radio-t.com/api/v1/avatar/user${n}.image`;
 
 export const LAST_COMMENTS = [
-  ['p/2026/12/01/prep-1041/', 'Темы для 1041', 'Предлагаю обсудить новый релиз Go и <b>итераторы</b>.', 'Алиса', true, 5],
-  ['p/2026/11/28/podcast-1040/', 'Радио-Т 1040', 'Спасибо за выпуск! Про web разработку очень в точку, слушал два раза подряд и всё равно хочется ещё.', 'Боб', false, 95],
-  ['p/2026/11/28/podcast-1040/', 'Радио-Т 1040', 'Не согласен про AI и open source.', 'Ева', false, 60 * 26],
-  ['p/2026/11/21/podcast-1039/', 'Радио-Т 1039', 'Таймкоды съехали после второй темы?', 'Дмитрий', false, 60 * 24 * 9],
+  [
+    'p/2026/12/01/prep-1041/',
+    'Темы для 1041',
+    'Предлагаю обсудить новый релиз Go и <b>итераторы</b>.',
+    'Алиса',
+    true,
+    5,
+  ],
+  [
+    'p/2026/11/28/podcast-1040/',
+    'Радио-Т 1040',
+    'Спасибо за выпуск! Про web разработку очень в точку, слушал два раза подряд и всё равно хочется ещё.',
+    'Боб',
+    false,
+    95,
+  ],
+  [
+    'p/2026/11/28/podcast-1040/',
+    'Радио-Т 1040',
+    'Не согласен про AI и open source.',
+    'Ева',
+    false,
+    60 * 26,
+  ],
+  [
+    'p/2026/11/21/podcast-1039/',
+    'Радио-Т 1039',
+    'Таймкоды съехали после второй темы?',
+    'Дмитрий',
+    false,
+    60 * 24 * 9,
+  ],
 ].map(([url, title, text, name, verified, ago], i) => ({
   id: `c${i}`,
   title,
@@ -123,9 +151,11 @@ export async function stubNetwork(context: BrowserContext, unexpected: string[])
         return route.fulfill({ contentType: 'image/jpeg', body: COVER });
     }
     if (host === 'www.paypal.com' && url.pathname === '/sdk/js') return js(route, PAYPAL_JS);
-    if (host === 'radio-t.com' && url.pathname === '/site-api/search') return json(route, SEARCH_RESULTS);
+    if (host === 'radio-t.com' && url.pathname === '/site-api/search')
+      return json(route, SEARCH_RESULTS);
     if (url.pathname.endsWith('.mp3') || host === 'stream.radio-t.com') return serveMp3(route);
-    if (req.resourceType() === 'image') return route.fulfill({ contentType: 'image/jpeg', body: COVER });
+    if (req.resourceType() === 'image')
+      return route.fulfill({ contentType: 'image/jpeg', body: COVER });
 
     // analytics, gitter, sentry etc. Record so a new dependency doesn't go unnoticed.
     unexpected.push(req.url());

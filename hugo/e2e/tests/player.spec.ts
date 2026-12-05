@@ -54,7 +54,9 @@ test('clicking a show-notes time label seeks there', async ({ page }) => {
 
 test('active topic follows playback position', async ({ page }) => {
   await page.locator('.post-podcast-content em', { hasText: '01:51:57' }).click();
-  await expect(page.locator('.post-podcast-content li.active')).toContainText('AI уже сломала интернет');
+  await expect(page.locator('.post-podcast-content li.active')).toContainText(
+    'AI уже сломала интернет'
+  );
 });
 
 test('seek ±15s buttons', async ({ page }) => {
@@ -117,7 +119,10 @@ test('close hides player and stops audio', async ({ page }) => {
 test('audio keeps playing across Turbolinks navigation', async ({ page }) => {
   await startPlaying(page);
   await page.evaluate(() => ((window as any).__sameDocument = true));
-  await page.locator('#navbar .nav-link', { hasText: /архивы/i }).first().click();
+  await page
+    .locator('#navbar .nav-link', { hasText: /архивы/i })
+    .first()
+    .click();
   await expect(page).toHaveURL(/\/archives\/$/);
   expect(await page.evaluate(() => (window as any).__sameDocument)).toBe(true); // no full reload
   await expect(player(page)).toBeVisible();

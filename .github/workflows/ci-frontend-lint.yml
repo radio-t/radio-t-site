@@ -9,7 +9,7 @@ on:
       - 'hugo/package.json'
       - 'hugo/package-lock.json'
       - 'hugo/package-lock.json'
-      - 'hugo/.eslintignore'
+      - 'hugo/.oxlintrc.json'
       - "hugo/**/*.jsx?"
       - "hugo/**/*.tsx?"
   pull_request:
@@ -18,7 +18,7 @@ on:
       - 'hugo/package.json'
       - 'hugo/package-lock.json'
       - 'hugo/package-lock.json'
-      - 'hugo/.eslintignore'
+      - 'hugo/.oxlintrc.json'
       - "hugo/**/*.jsx?"
       - "hugo/**/*.tsx?"
 
@@ -47,5 +47,5 @@ jobs:
           restore-keys: |
             ${{ runner.os }}-node-
 
-      - run: npm run eslint
+      - run: npm run lint
         working-directory: hugo

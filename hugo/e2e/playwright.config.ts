@@ -40,7 +40,14 @@ export default defineConfig({
   },
   // metrics/ is a report, not a test: only runs via `npm run metrics`
   projects: metrics
-    ? [{ name: 'metrics', testDir: './metrics', timeout: 120_000, use: { ...devices['Desktop Chrome'] } }]
+    ? [
+        {
+          name: 'metrics',
+          testDir: './metrics',
+          timeout: 120_000,
+          use: { ...devices['Desktop Chrome'] },
+        },
+      ]
     : browsers,
   webServer: {
     // production asset build (npm run build) must exist; e2e/run.sh does it

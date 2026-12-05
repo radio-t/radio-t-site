@@ -16,9 +16,8 @@ export default class extends Controller {
   }
 
   constructor(...args) {
-    const instance = super(...args);
+    super(...args);
     this.debug('constructor');
-    return instance;
   }
 
   initialize() {

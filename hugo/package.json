@@ -11,13 +11,13 @@
     "serve": "run-s build hugo",
     "size": "npm run build && size-limit",
     "prod": "npm run build",
-    "prettier": "prettier '**/*.{js,jsx,ts,tsx,scss}' --write",
-    "eslint": "eslint '**/*.{js,jsx,ts,tsx}'",
+    "prettier": "prettier '**/*.{js,jsx,mjs,ts,tsx,scss}' --write",
     "test:e2e": "e2e/run.sh",
     "test:e2e:full": "E2E_FULL=1 e2e/run.sh",
     "test:e2e:update": "e2e/run.sh --update-snapshots",
     "metrics": "E2E_METRICS=1 e2e/run.sh",
-    "metrics:update": "E2E_METRICS=1 METRICS_UPDATE=1 e2e/run.sh"
+    "metrics:update": "E2E_METRICS=1 METRICS_UPDATE=1 e2e/run.sh",
+    "lint": "oxlint"
   },
   "dependencies": {
     "@fullhuman/postcss-purgecss": "^9.1.0",
@@ -38,14 +38,12 @@
   },
   "devDependencies": {
     "@playwright/test": "1.65.2",
-    "@size-limit/file": "^11.2.0",
-    "@typescript-eslint/eslint-plugin": "^4.18.0",
-    "eslint": "^7.22.0",
-    "eslint-config-prettier": "^7.2.0",
-    "eslint-plugin-react": "^7.37.5",
+    "@size-limit/file": "^14.3.0",
     "npm-run-all": "^4.1.5",
+    "oxlint": "^1.96.0",
+    "prettier": "^3.10.2",
     "rollup-plugin-visualizer": "^7.3.0",
-    "size-limit": "^11.2.0"
+    "size-limit": "^14.3.0"
   },
   "browserslist": [
     "chrome >= 80",

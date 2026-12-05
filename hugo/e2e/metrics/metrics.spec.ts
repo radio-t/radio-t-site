@@ -88,8 +88,8 @@ for (const [name, url] of Object.entries(PAGES)) {
       page.off('response', onResponse);
 
       // V8 reports nested ranges outer-first; paint them in order so inner ranges override
-      let used = 0,
-        totalJs = 0;
+      let used = 0;
+      let totalJs = 0;
       for (const entry of coverage.filter((e) => e.url.includes('/build/') && e.source)) {
         const marks = new Uint8Array(entry.source!.length);
         for (const fn of entry.functions)
@@ -182,7 +182,7 @@ test.afterAll(() => {
   const update = !!process.env.METRICS_UPDATE;
   fs.writeFileSync(
     update ? BASELINE : CURRENT,
-    JSON.stringify(metrics, Object.keys(metrics).sort(), 2) + '\n'
+    `${JSON.stringify(metrics, Object.keys(metrics).sort(), 2)}\n`
   );
   if (update || !fs.existsSync(BASELINE))
     return console.log(`metrics written to ${update ? BASELINE : CURRENT}`);

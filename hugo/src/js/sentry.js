@@ -1,4 +1,3 @@
-/* global __ENABLE_SENTRY__ -- set by vite.config.mjs */
 let sentryLoading;
 
 /** Unwrap the actual error from an ErrorEvent or PromiseRejectionEvent */

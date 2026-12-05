@@ -5,9 +5,11 @@ import { test, expect, settle } from '../support/fixtures';
 const markDocument = (page) => page.evaluate(() => ((window as any).__sameDocument = true));
 const isSameDocument = (page) => page.evaluate(() => (window as any).__sameDocument === true);
 const prefetched = (page) =>
-  page.locator('head link[rel="prefetch"]').evaluateAll((ls: HTMLLinkElement[]) =>
-    ls.map((l) => new URL(l.href).pathname + new URL(l.href).hash)
-  );
+  page
+    .locator('head link[rel="prefetch"]')
+    .evaluateAll((ls: HTMLLinkElement[]) =>
+      ls.map((l) => new URL(l.href).pathname + new URL(l.href).hash)
+    );
 
 test.describe('turbolinks', () => {
   test('link click swaps page in place and new page controllers work', async ({ page }) => {
@@ -21,7 +23,9 @@ test.describe('turbolinks', () => {
     expect(await isSameDocument(page)).toBe(true);
 
     // controllers connected on the swapped-in page: time labels processed, comments embed mounted
-    const label = page.locator('.post-podcast-content em[data-action="click->podcast#goToTimeLabel"]').nth(1);
+    const label = page
+      .locator('.post-podcast-content em[data-action="click->podcast#goToTimeLabel"]')
+      .nth(1);
     await expect(label).toBeVisible();
     await expect(page.locator('[data-remark42-stub]')).toBeVisible();
     await label.click();
@@ -33,7 +37,10 @@ test.describe('turbolinks', () => {
     await page.goto('/');
     await settle(page);
     await markDocument(page);
-    await page.locator('#navbar .nav-link', { hasText: /архивы/i }).first().click();
+    await page
+      .locator('#navbar .nav-link', { hasText: /архивы/i })
+      .first()
+      .click();
     await expect(page).toHaveURL(/\/archives\/$/);
     await page.goBack();
     await expect(page).toHaveURL(/\/$/);
@@ -44,7 +51,9 @@ test.describe('turbolinks', () => {
     expect(await isSameDocument(page)).toBe(true);
   });
 
-  test('theme survives navigation and comments embed is re-created for new page', async ({ page }) => {
+  test('theme survives navigation and comments embed is re-created for new page', async ({
+    page,
+  }) => {
     await page.goto('/');
     await settle(page);
     await markDocument(page);
@@ -52,7 +61,10 @@ test.describe('turbolinks', () => {
     await expect(page.locator('[data-remark42-stub]')).toBeVisible();
     await page.locator('[data-controller="theme"]').click();
 
-    await page.locator('#navbar .nav-link', { hasText: /подкасты/i }).first().click();
+    await page
+      .locator('#navbar .nav-link', { hasText: /подкасты/i })
+      .first()
+      .click();
     await page.locator('a[href="/p/2026/11/21/podcast-1039/"]').first().click();
     await expect(page).toHaveURL(/podcast-1039\/$/);
     await expect(page.locator('[data-remark42-stub]')).toBeVisible();
@@ -63,7 +75,11 @@ test.describe('turbolinks', () => {
     expect(darkMedia).toEqual(['', '']);
     const calls = await page.evaluate(() => (window as any).__remark42.calls);
     expect(calls).toContainEqual(['destroy']);
-    expect(calls.at(-1)).toEqual(['create', 'dark', 'https://radio-t.com/p/2026/11/21/podcast-1039/']);
+    expect(calls.at(-1)).toEqual([
+      'create',
+      'dark',
+      'https://radio-t.com/p/2026/11/21/podcast-1039/',
+    ]);
   });
 
   test('external links on swapped-in page open in a new tab', async ({ page }) => {
@@ -84,7 +100,10 @@ test.describe('quicklink', () => {
     // same-page anchors (href="#...") are ignored. Note: links to *other* pages with a
     // hash (e.g. /p/.../#comments) are prefetched again; documented current behaviour.
     const urls = await prefetched(page);
-    expect(urls.filter((u) => u.startsWith('/#')), `prefetched: ${urls}`).toEqual([]);
+    expect(
+      urls.filter((u) => u.startsWith('/#')),
+      `prefetched: ${urls}`
+    ).toEqual([]);
   });
 
   test('skips links inside [noprefetch]', async ({ page }) => {
@@ -92,9 +111,9 @@ test.describe('quicklink', () => {
     await settle(page);
     // wait until quicklink has run (navbar links are in viewport and allowed)
     await expect.poll(() => prefetched(page)).toContain('/about/');
-    const blocked = await page.locator('[noprefetch] a').evaluateAll((as: HTMLAnchorElement[]) =>
-      as.map((a) => a.pathname)
-    );
+    const blocked = await page
+      .locator('[noprefetch] a')
+      .evaluateAll((as: HTMLAnchorElement[]) => as.map((a) => a.pathname));
     const allowed = new Set(
       await page
         .locator('a:not([noprefetch] a)')
