@@ -12,7 +12,10 @@
     "size": "npm run build && size-limit",
     "prod": "npm run build",
     "prettier": "prettier '**/*.{js,jsx,ts,tsx,scss}' --write",
-    "eslint": "eslint '**/*.{js,jsx,ts,tsx}'"
+    "eslint": "eslint '**/*.{js,jsx,ts,tsx}'",
+    "test:e2e": "e2e/run.sh",
+    "test:e2e:full": "E2E_FULL=1 e2e/run.sh",
+    "test:e2e:update": "e2e/run.sh --update-snapshots"
   },
   "dependencies": {
     "@babel/plugin-proposal-class-properties": "^7.18.6",
@@ -49,6 +52,7 @@
     "webpack-cli": "^5.1.4"
   },
   "devDependencies": {
+    "@playwright/test": "1.65.2",
     "@size-limit/file": "^11.2.0",
     "@typescript-eslint/eslint-plugin": "^4.18.0",
     "browser-sync": "^3.0.4",

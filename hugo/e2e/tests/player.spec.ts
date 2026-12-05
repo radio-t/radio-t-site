@@ -1,0 +1,154 @@
+import { test, expect, settle } from '../support/fixtures';
+
+const PODCAST = '/p/2026/11/28/podcast-1040/';
+
+test.beforeEach(async ({ page }) => {
+  await page.goto(PODCAST);
+  await settle(page);
+});
+
+const player = (page) => page.locator('#player');
+const audio = (page) => page.locator('#player audio');
+const audioState = (page) =>
+  audio(page).evaluate((a: HTMLAudioElement) => ({
+    paused: a.paused,
+    time: a.currentTime,
+    src: a.src,
+    rate: a.playbackRate,
+    volume: a.volume,
+  }));
+
+async function startPlaying(page) {
+  await page.locator('.post-podcast .cover-play-button').click();
+  await expect(player(page)).toBeVisible();
+  await expect.poll(async () => (await audioState(page)).paused).toBe(false);
+}
+
+test('cover play button opens player and plays the episode', async ({ page }) => {
+  await expect(player(page)).toBeHidden();
+  await startPlaying(page);
+  const state = await audioState(page);
+  expect(state.src).toContain('rt_podcast1040.mp3');
+  await expect(player(page).locator('.player-number a')).toHaveText('1040');
+  await expect(player(page).locator('.player-duration')).toHaveText(/^0[2-3]:\d\d:\d\d$/);
+  await expect(page.locator('.post-podcast')).toHaveClass(/playing/);
+});
+
+test('play/pause toggles audio and podcast state', async ({ page }) => {
+  await startPlaying(page);
+  await player(page).locator('.player-play').click();
+  await expect.poll(async () => (await audioState(page)).paused).toBe(true);
+  await expect(page.locator('.post-podcast')).not.toHaveClass(/playing/);
+  await player(page).locator('.player-play').click();
+  await expect.poll(async () => (await audioState(page)).paused).toBe(false);
+});
+
+test('clicking a show-notes time label seeks there', async ({ page }) => {
+  const label = page.locator('.post-podcast-content em', { hasText: '01:14:57' });
+  await expect(label).toBeVisible();
+  await label.click();
+  await expect(player(page)).toBeVisible();
+  await expect.poll(async () => Math.floor((await audioState(page)).time)).toBe(4497);
+  await expect(player(page).locator('.player-time').first()).toHaveText(/^01:14:5\d$/);
+});
+
+test('active topic follows playback position', async ({ page }) => {
+  await page.locator('.post-podcast-content em', { hasText: '01:51:57' }).click();
+  await expect(page.locator('.post-podcast-content li.active')).toContainText('AI уже сломала интернет');
+});
+
+test('seek ±15s buttons', async ({ page }) => {
+  await page.locator('.post-podcast-content em', { hasText: '01:06:39' }).click();
+  await expect.poll(async () => Math.floor((await audioState(page)).time)).toBe(3999);
+  await player(page).locator('[data-action="player#playPause"]').click(); // pause to keep time stable
+  const t0 = (await audioState(page)).time;
+  await player(page).locator('[data-action="player#seekForward"]').click();
+  await expect.poll(async () => (await audioState(page)).time).toBeCloseTo(t0 + 15, 0);
+  await player(page).locator('[data-action="player#seekBackward"]').click();
+  await expect.poll(async () => (await audioState(page)).time).toBeCloseTo(t0, 0);
+});
+
+test('playback rate cycles and persists', async ({ page }) => {
+  await startPlaying(page);
+  const rate = player(page).locator('.player-rate');
+  await rate.click();
+  await expect(rate).toHaveText('1.25');
+  await expect.poll(async () => (await audioState(page)).rate).toBe(1.25);
+  for (let i = 0; i < 3; i++) await rate.click();
+  await expect(rate).toHaveText('2');
+  await rate.click();
+  await expect(rate).toHaveText('0.5');
+  const stored = await page.evaluate(() => JSON.parse(localStorage.getItem('player-parameters')!));
+  expect(stored.rate).toBe(0.5);
+});
+
+test('mute/unmute', async ({ page }) => {
+  await startPlaying(page);
+  await player(page).locator('[data-action="player#muteUnmute"]').click();
+  await expect.poll(async () => (await audioState(page)).volume).toBe(0);
+  await player(page).locator('[data-action="player#muteUnmute"]').click();
+  await expect.poll(async () => (await audioState(page)).volume).toBe(1);
+});
+
+test('progress is saved and restored on next visit', async ({ page }) => {
+  await page.locator('.post-podcast-content em', { hasText: '01:35:47' }).click();
+  await expect
+    .poll(async () =>
+      page.evaluate(() => JSON.parse(localStorage.getItem('podcasts') || '{}')['1040']?.currentTime)
+    )
+    .toBeGreaterThan(5747);
+  await page.reload();
+  await settle(page);
+  // progress bar on the cover and active topic restored from localStorage
+  await expect(page.locator('.post-podcast .podcast-progress')).toBeVisible();
+  await expect(page.locator('.post-podcast-content li.active')).toContainText('Весь код');
+  // pressing play resumes from saved position
+  await page.locator('.post-podcast .cover-play-button').click();
+  await expect.poll(async () => (await audioState(page)).time).toBeGreaterThan(5747);
+});
+
+test('close hides player and stops audio', async ({ page }) => {
+  await startPlaying(page);
+  await player(page).locator('.player-close').click();
+  await expect(player(page)).toBeHidden();
+  expect((await audioState(page)).paused).toBe(true);
+});
+
+test('audio keeps playing across Turbolinks navigation', async ({ page }) => {
+  await startPlaying(page);
+  await page.evaluate(() => ((window as any).__sameDocument = true));
+  await page.locator('#navbar .nav-link', { hasText: /архивы/i }).first().click();
+  await expect(page).toHaveURL(/\/archives\/$/);
+  expect(await page.evaluate(() => (window as any).__sameDocument)).toBe(true); // no full reload
+  await expect(player(page)).toBeVisible();
+  expect((await audioState(page)).paused).toBe(false);
+  // back on the episode page the podcast shows as playing
+  await page.goBack();
+  await expect(page.locator('.post-podcast')).toHaveClass(/playing/);
+});
+
+test('live stream plays at 1x and the episode keeps its own rate', async ({ page }) => {
+  await page.clock.setSystemTime(new Date('2026-12-05T21:00:00Z')); // play button only shows on air
+  await page.goto(PODCAST);
+  await settle(page);
+  await startPlaying(page);
+  const rate = player(page).locator('.player-rate');
+  await rate.click();
+  await rate.click();
+  await expect.poll(async () => (await audioState(page)).rate).toBe(1.5);
+
+  // in-place navigation: the same <audio> element would carry 1.5x over to the live stream
+  await page.locator('a[href="/"]').first().click();
+  await expect(page).toHaveURL(/\/$/);
+  await page.locator('.banner-online-play-button').click();
+  await expect.poll(async () => (await audioState(page)).src).toBe('https://stream.radio-t.com/');
+  await expect(player(page).locator('.player-number a')).toHaveText('Online');
+  await expect.poll(async () => (await audioState(page)).rate).toBe(1);
+  await expect(rate).toHaveText('1');
+
+  await page.goBack();
+  await expect(page).toHaveURL(new RegExp(`${PODCAST}$`));
+  await startPlaying(page);
+  await expect.poll(async () => (await audioState(page)).rate).toBe(1.5);
+  await expect(rate).toHaveText('1.5');
+});

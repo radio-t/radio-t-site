@@ -1,0 +1,27 @@
+#!/bin/sh
+# Run the e2e suite inside the pinned Playwright+Hugo image.
+# Usage: e2e/run.sh [playwright test args]   (E2E_FULL=1 for all browsers)
+set -e
+
+HUGO_DIR="$(cd "$(dirname "$0")/.." && pwd)"
+IMAGE=radio-t-site-e2e
+
+docker build -q -t "$IMAGE" "$HUGO_DIR/e2e" >/dev/null
+
+# node_modules lives in a docker volume: host (macOS) modules can't run on Linux
+exec docker run --rm --init --ipc=host \
+  $([ -t 1 ] && echo -t) \
+  -e E2E_FULL -e CI \
+  -v "$HUGO_DIR:/work" \
+  -v radio-t-site-e2e-node-modules:/work/node_modules \
+  "$IMAGE" sh -c '
+    set -e
+    stamp=node_modules/.lock-sha
+    sha=$(sha1sum package-lock.json | cut -d" " -f1)
+    if [ "$(cat $stamp 2>/dev/null)" != "$sha" ]; then
+      npm ci --no-audit --no-fund
+      echo "$sha" > $stamp
+    fi
+    npm run build >/dev/null 2>&1 || { echo "asset build failed; run npm run build for details"; exit 1; }
+    npx playwright test --config e2e/playwright.config.ts "$@"
+  ' sh "$@"
