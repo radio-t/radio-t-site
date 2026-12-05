@@ -1,6 +1,5 @@
 import { h, render } from 'preact';
-import { format, parseISO } from 'date-fns';
-import { ru as locale } from 'date-fns/locale/ru';
+import { formatDate } from '../dates';
 import { debounce } from 'es-toolkit';
 import Mark from 'mark.js';
 import Controller from '../base_controller';
@@ -21,9 +20,7 @@ const Results = function ({ results }) {
             </div>
           )}
           <h4 className="m-0">{result.title}</h4>
-          <div className="small text-muted">
-            {format(parseISO(result.date), 'dd MMM yyyy', { locale })}
-          </div>
+          <div className="small text-muted">{formatDate(new Date(result.date))}</div>
           <div className="small">{result.show_notes}</div>
         </a>
       ))}

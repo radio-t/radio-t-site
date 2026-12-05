@@ -24,7 +24,6 @@
     "@sentry/browser": "^9.47.2",
     "bootstrap": "^4.6.2",
     "cross-env": "^10.1.0",
-    "date-fns": "^4.4.0",
     "es-toolkit": "^1.53.2",
     "esbuild": "^0.28.2",
     "mark.js": "^8.11.1",
@@ -43,12 +42,5 @@
     "prettier": "^3.10.2",
     "rollup-plugin-visualizer": "^7.3.0",
     "size-limit": "^14.3.0"
-  },
-  "browserslist": [
-    "chrome >= 80",
-    "edge >= 80",
-    "firefox >= 72",
-    "safari >= 13.1",
-    "ios_saf >= 13.4"
-  ]
+  }
 }

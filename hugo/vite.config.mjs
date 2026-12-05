@@ -8,8 +8,9 @@ import purgecssFromHtml from 'purgecss-from-html';
 
 const OUT = 'static/build';
 const shouldMinify = process.env.DO_NOT_MINIFY !== 'true';
-// browsers with native ES2020 (??, ?.), see issue #172; same as "browserslist" in package.json
-const TARGET = ['chrome80', 'edge80', 'firefox72', 'safari13.1'];
+// the supported browsers (the only place they are set): ES2020 and Intl.RelativeTimeFormat
+// (Safari 14, Sept 2020), see issue #172. Use no DOM APIs newer than these, they are not polyfilled.
+const TARGET = ['chrome80', 'edge80', 'firefox72', 'safari14'];
 
 // manifest key (used by the Hugo templates) -> source entry
 const ENTRIES = {

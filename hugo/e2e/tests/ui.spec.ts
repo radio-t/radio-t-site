@@ -292,3 +292,51 @@ test('clock starts at NOW', async ({ page }) => {
   await page.goto('/');
   expect(await page.evaluate(() => Date.now() - 60_000)).toBeLessThan(NOW.getTime());
 });
+
+// src/js/dates.js relies on the browser's Intl.RelativeTimeFormat; expected strings are what
+// date-fns (used before) printed: guards against locale-data differences between engines
+test('relative time wording (Intl ru) matches the old date-fns output', async ({ page }) => {
+  await page.goto('/');
+  const got = await page.evaluate(() => {
+    const rtf = new Intl.RelativeTimeFormat('ru', { numeric: 'always' });
+    const cases: [number, Intl.RelativeTimeFormatUnit][] = [
+      [-0, 'second'],
+      [-1, 'minute'],
+      [-2, 'minute'],
+      [-5, 'minute'],
+      [-21, 'minute'],
+      [-1, 'hour'],
+      [-3, 'hour'],
+      [-11, 'hour'],
+      [-1, 'day'],
+      [-2, 'day'],
+      [-5, 'day'],
+      [-1, 'month'],
+      [-4, 'month'],
+      [-1, 'year'],
+      [-2, 'year'],
+      [-5, 'year'],
+      [5, 'minute'],
+    ];
+    return cases.map(([v, u]) => rtf.format(v, u));
+  });
+  expect(got).toEqual([
+    '0 секунд назад',
+    '1 минуту назад',
+    '2 минуты назад',
+    '5 минут назад',
+    '21 минуту назад',
+    '1 час назад',
+    '3 часа назад',
+    '11 часов назад',
+    '1 день назад',
+    '2 дня назад',
+    '5 дней назад',
+    '1 месяц назад',
+    '4 месяца назад',
+    '1 год назад',
+    '2 года назад',
+    '5 лет назад',
+    'через 5 минут',
+  ]);
+});

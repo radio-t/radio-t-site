@@ -1,13 +1,12 @@
 import { h } from 'preact';
 import { useCallback, useEffect, useState } from 'preact/hooks';
 import { fetchJSON } from '../http-get';
-import { ru as locale } from 'date-fns/locale/ru';
-import { formatDistanceToNowStrict, format, parseISO } from 'date-fns';
+import { formatDateTime, timeAgo } from '../dates';
 import { getTextSnippet } from '../utils';
 const COMMENT_NODE_CLASSNAME_PREFIX = 'remark42__comment-';
 
 function Comment({ comment }) {
-  const date = parseISO(comment.time);
+  const date = new Date(comment.time);
   const href = `${new URL(comment.locator.url).pathname}#${COMMENT_NODE_CLASSNAME_PREFIX}${
     comment.id
   }`;
@@ -36,12 +35,8 @@ function Comment({ comment }) {
             {comment.user.name}
             {comment.user.verified && <div className="last-comments-comment__verification" />}
           </h5>
-          <a
-            href={href}
-            title={format(date, 'dd MMM yyyy, HH:mm', { locale })}
-            className="small text-muted"
-          >
-            {formatDistanceToNowStrict(date, { locale, addSuffix: true })}
+          <a href={href} title={formatDateTime(date)} className="small text-muted">
+            {timeAgo(date)}
           </a>
         </div>
       </div>
