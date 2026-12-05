@@ -9,7 +9,7 @@
   <div class="podcast-player-container" data-target="player.container">
     <div class="podcast-player container-fluid d-md-flex align-items-center flex-nowrap">
       <div class="podcast-player-cover podcast-cover flex-shrink-0">
-        <a class="cover-image cover-image-online" data-target="player.cover player.link">
+        <a class="cover-image cover-image-online" data-target="player.cover player.link" aria-label="Открыть выпуск">
           <div class="online-animation">
             <div class="online-animation-ripple online-animation-ripple-1"></div>
             <div class="online-animation-ripple online-animation-ripple-2"></div>
@@ -26,12 +26,12 @@
       </h3>
 
       <div class="btn-group mx-auto player-playback"  role="group">
-        <button class="btn btn-link d-inline-flex btn-player-icon" data-action="player#seekBackward">
+        <button class="btn btn-link d-inline-flex btn-player-icon" data-action="player#seekBackward" aria-label="Назад на 15 секунд">
           <svg width="18" height="18" viewBox="0 0 20 20">
             <use xlink:href="#icon-backward-15" />
           </svg>
         </button>
-        <button class="btn btn-link player-play btn-player-icon mx-2 mx-md-1" data-action="player#playPause">
+        <button class="btn btn-link player-play btn-player-icon mx-2 mx-md-1" data-action="player#playPause" aria-label="Воспроизведение / пауза">
           <svg class="play-icon" data-target="player.play" viewBox="0 0 512 512">
             <use xlink:href="#icon-play-circle" />
           </svg>
@@ -39,7 +39,7 @@
             <use xlink:href="#icon-pause-circle" />
           </svg>
         </button>
-        <button class="btn btn-link btn-player-icon d-inline-flex" data-action="player#seekForward">
+        <button class="btn btn-link btn-player-icon d-inline-flex" data-action="player#seekForward" aria-label="Вперёд на 15 секунд">
           <svg width="18" height="18" viewBox="0 0 20 20">
             <use xlink:href="#icon-forward-15" />
           </svg>
@@ -53,6 +53,7 @@
             type="range"
             class="custom-range"
             data-target="player.seek"
+            aria-label="Позиция"
             data-action="input->player#seeking change->player#seek"
           >
         </div>
@@ -60,7 +61,7 @@
       </div>
 
       <div class="d-none d-md-flex align-items-center podcast-player-volumeLevel">
-        <button class="btn btn-link" data-action="player#muteUnmute">
+        <button class="btn btn-link" data-action="player#muteUnmute" aria-label="Выключить / включить звук">
           <svg width="18" height="18" viewBox="0 0 576 512" data-target="player.mute">
             <use xlink:href="#icon-volume-up" />
           </svg>
@@ -77,14 +78,15 @@
             value="100"
             class="custom-range"
             data-target="player.volumeLevel"
+            aria-label="Громкость"
             data-action="input->player#volumeChanging change->player#volumeChange"
           >
         </div>
       </div>
 
-      <button class="btn btn-link player-rate" data-action="player#togglePlaybackRate" data-target="player.rate">1</button>
+      <button class="btn btn-link player-rate" data-action="player#togglePlaybackRate" data-target="player.rate" title="Скорость воспроизведения">1</button>
 
-      <button class="player-close btn btn-link ml-lg-2" data-action="player#close">
+      <button class="player-close btn btn-link ml-lg-2" data-action="player#close" aria-label="Закрыть плеер">
         <svg width="20" height="20" viewBox="0 0 12 12">
           <use xlink:href="#icon-times" />
         </svg>

@@ -82,7 +82,7 @@ export function everyWhileVisible(visibleMs, hiddenMs, fn) {
 export function externalLinksInNewTab() {
   for (const link of document.links) {
     if (link.hostname !== window.location.hostname) {
-      link.rel = link.rel.length ? `${link.rel} noopener` : 'noopener';
+      link.relList.add('noopener');
       link.target = '_blank';
     }
   }

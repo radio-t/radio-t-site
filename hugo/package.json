@@ -33,6 +33,7 @@
     "vite": "^8.4.1"
   },
   "devDependencies": {
+    "@axe-core/playwright": "^4.14.1",
     "@playwright/test": "1.65.2",
     "@size-limit/file": "^14.3.0",
     "npm-run-all": "^4.1.5",

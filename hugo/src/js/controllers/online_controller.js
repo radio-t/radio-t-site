@@ -51,6 +51,7 @@ export default class extends Controller {
   play(e) {
     e.preventDefault();
     e.stopPropagation();
+    if (!this.element.classList.contains('is-online')) return; // off air the button is only a logo
 
     this.dispatchEvent(
       this.element,

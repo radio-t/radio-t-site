@@ -3,6 +3,7 @@
     class="cover-image"
     data-target="podcast.cover"
     href="{{ .RelPermalink }}"
+    aria-label="{{ .Title }}"
     {{ with .Params.image }}
       style="background-image: url('{{ . }}');"
     {{ end }}
@@ -11,6 +12,7 @@
       class="cover-play-button fas d-none"
       data-target="podcast.playButton"
       data-action="podcast#play"
+      aria-label="Слушать"
     >
       <svg class="play-icon" width="48%" height="48%" viewBox="0 0 448 512">
         <use xlink:href="#icon-play" />

@@ -314,6 +314,41 @@ test.describe('online countdown', () => {
   });
 });
 
+test('archives year link with Ctrl/Cmd/Shift held is left to the browser', async ({
+  page,
+  context,
+}) => {
+  await page.goto('/archives/');
+  await settle(page);
+  const link = page.locator('a[href^="#year-"]').last();
+  await link.scrollIntoViewIfNeeded();
+  const y = await page.evaluate(() => scrollY);
+  const tab = context.waitForEvent('page');
+  await link.click({ modifiers: ['ControlOrMeta'] });
+  await page.clock.runFor(500);
+  expect(await page.evaluate(() => scrollY)).toBe(y); // this tab doesn't scroll
+  expect(new URL((await tab).url()).hash).toMatch(/^#year-/);
+});
+
+test('online page: the play button works only on air', async ({ page }) => {
+  // NOW is Wed 12:00 UTC: off air, the button shows only the logo
+  await page.goto('/online/');
+  await settle(page);
+  await page.locator('.online-play-button').click();
+  await page.waitForTimeout(500);
+  await expect(page.locator('#player')).toBeHidden();
+
+  await page.clock.setSystemTime(new Date('2026-12-05T21:00:00Z'));
+  await page.goto('/online/');
+  await settle(page);
+  await expect(page.locator('[data-controller="online"]').first()).toHaveClass(/is-online/);
+  await page.locator('.online-play-button').click();
+  await expect(page.locator('#player')).toBeVisible();
+  await expect
+    .poll(() => page.locator('#player audio').evaluate((a: HTMLAudioElement) => a.src))
+    .toBe('https://stream.radio-t.com/');
+});
+
 // the build targets Chrome 80 / Firefox 72 (vite.config.mjs): no DOM APIs newer than that
 test('sidebar and search work without replaceChildren (Chrome < 86, Firefox < 78)', async ({
   page,

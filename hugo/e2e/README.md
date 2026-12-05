@@ -29,6 +29,7 @@ Failure report: `npx playwright show-report e2e/playwright-report`; traces are i
 - `tests/player.spec.ts`: player play/pause, time-label seek, ±15s, rate, mute, saved
   progress, close, playback across in-place navigation, live stream.
 - `tests/sentry.spec.ts`: the first JS error lazy-loads the Sentry chunk and sends the report (stubbed).
+- `tests/a11y.spec.ts`: axe-core WCAG 2.1 A/AA on every page type in both themes, plus open player, search and mobile menu. Colour contrast is not checked (design decision, see the spec).
 - `tests/ui.spec.ts`: theme toggle/persistence, mobile menu, search, comment counters,
   last comments, avatars, remark42 embed, pagination, archives, online countdown.
 - `tests/navigation.spec.ts`: in-place page swaps (`src/js/nav.js`: controllers re-connect, back/forward, scroll restore, fallbacks,
