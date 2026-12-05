@@ -8,7 +8,7 @@ test('first error lazy-loads sentry and reports it', async ({ page, context }) =
     envelopes.push(route.request().postData() ?? '');
     return route.fulfill({ status: 200, contentType: 'application/json', body: '{}' });
   });
-  const chunk = page.waitForRequest(/\/build\/vendor~sentry\.js/);
+  const chunk = page.waitForRequest(/\/build\/vendor~sentry[-.][^/]*js/);
 
   await page.goto('/');
   await settle(page);

@@ -10,7 +10,12 @@ import { test, settle } from '../support/fixtures';
 const HUGO = path.resolve(__dirname, '../..');
 const BASELINE = path.join(__dirname, 'baseline.json');
 const CURRENT = path.join(__dirname, 'current.json');
-const PAGES = { home: '/', podcast: '/p/2026/11/28/podcast-1040/', archives: '/archives/', online: '/online/' };
+const PAGES = {
+  home: '/',
+  podcast: '/p/2026/11/28/podcast-1040/',
+  archives: '/archives/',
+  online: '/online/',
+};
 const RUNS = 3; // timing metrics: median of N loads
 
 type Metrics = Record<string, number | string>;
@@ -22,16 +27,28 @@ test.use({ frozenClock: true });
 
 test('bundle sizes', async () => {
   const manifest = JSON.parse(fs.readFileSync(path.join(HUGO, 'data/manifest.json'), 'utf8'));
-  const files = [...Object.keys(manifest).map((k) => k.slice(1)), 'inline.js'];
+  // metric names use the stable manifest keys, files have content hashes
+  const files: [string, string][] = [
+    ...Object.entries(manifest).map(
+      ([k, v]) => [k.slice(1), (v as string).split('?')[0]] as [string, string]
+    ),
+    ['inline.js', '/inline.js'],
+  ];
   const total = { raw: 0, gzip: 0, brotli: 0 };
-  for (const f of files.sort()) {
-    const buf = fs.readFileSync(path.join(HUGO, 'static/build', f));
+  for (const [f, file] of files.sort()) {
+    const buf = fs.readFileSync(path.join(HUGO, 'static/build', file));
     const raw = buf.length;
     const gzip = zlib.gzipSync(buf, { level: 9 }).length;
     const brotli = zlib.brotliCompressSync(buf).length;
-    Object.assign(metrics, { [`bundle.${f}.raw`]: raw, [`bundle.${f}.gzip`]: gzip, [`bundle.${f}.brotli`]: brotli });
+    Object.assign(metrics, {
+      [`bundle.${f}.raw`]: raw,
+      [`bundle.${f}.gzip`]: gzip,
+      [`bundle.${f}.brotli`]: brotli,
+    });
     if (/\.(js|css)$/.test(f) && !f.includes('sentry') && !f.includes('-dark')) {
-      total.raw += raw; total.gzip += gzip; total.brotli += brotli;
+      total.raw += raw;
+      total.gzip += gzip;
+      total.brotli += brotli;
     }
   }
   // critical path: what a light-theme page load downloads (excludes lazy sentry chunk, dark css)
@@ -71,7 +88,8 @@ for (const [name, url] of Object.entries(PAGES)) {
       page.off('response', onResponse);
 
       // V8 reports nested ranges outer-first; paint them in order so inner ranges override
-      let used = 0, totalJs = 0;
+      let used = 0,
+        totalJs = 0;
       for (const entry of coverage.filter((e) => e.url.includes('/build/') && e.source)) {
         const marks = new Uint8Array(entry.source!.length);
         for (const fn of entry.functions)
@@ -100,11 +118,17 @@ for (const [name, url] of Object.entries(PAGES)) {
 test('dependencies', async () => {
   const pkg = JSON.parse(fs.readFileSync(path.join(HUGO, 'package.json'), 'utf8'));
   const lock = JSON.parse(fs.readFileSync(path.join(HUGO, 'package-lock.json'), 'utf8'));
-  metrics['deps.direct'] = Object.keys(pkg.dependencies ?? {}).length + Object.keys(pkg.devDependencies ?? {}).length;
-  metrics['deps.installed'] = Object.keys(lock.packages ?? {}).filter((p) => p.startsWith('node_modules/')).length;
+  metrics['deps.direct'] =
+    Object.keys(pkg.dependencies ?? {}).length + Object.keys(pkg.devDependencies ?? {}).length;
+  metrics['deps.installed'] = Object.keys(lock.packages ?? {}).filter((p) =>
+    p.startsWith('node_modules/')
+  ).length;
   const npm = (cmd: string) => {
-    try { return execSync(cmd, { cwd: HUGO, stdio: ['ignore', 'pipe', 'ignore'] }).toString(); }
-    catch (e: any) { return e.stdout?.toString() ?? '{}'; } // npm outdated/audit exit 1 when they find something
+    try {
+      return execSync(cmd, { cwd: HUGO, stdio: ['ignore', 'pipe', 'ignore'] }).toString();
+    } catch (e: any) {
+      return e.stdout?.toString() ?? '{}';
+    } // npm outdated/audit exit 1 when they find something
   };
   const outdated = JSON.parse(npm('npm outdated --json') || '{}');
   metrics['deps.outdated'] = Object.keys(outdated).length;
@@ -112,7 +136,8 @@ test('dependencies', async () => {
     (o) => o.current && o.latest && o.current.split('.')[0] !== o.latest.split('.')[0]
   ).length;
   const audit = JSON.parse(npm('npm audit --json') || '{}').metadata?.vulnerabilities ?? {};
-  for (const sev of ['critical', 'high', 'moderate', 'low']) metrics[`deps.audit.${sev}`] = audit[sev] ?? 0;
+  for (const sev of ['critical', 'high', 'moderate', 'low'])
+    metrics[`deps.audit.${sev}`] = audit[sev] ?? 0;
 });
 
 test('build', async () => {
@@ -122,22 +147,28 @@ test('build', async () => {
   metrics['build.assets_s'] = Math.round((Date.now() - t0) / 100) / 10;
 });
 
-// JS composition by npm package (from webpack-bundle-analyzer), e.g. what lodash costs
+// JS composition by npm package (from rollup-plugin-visualizer raw data), e.g. what date-fns costs
 test('bundle composition', async () => {
   test.setTimeout(180_000);
-  execSync('npm run build', { cwd: HUGO, stdio: 'ignore', env: { ...process.env, ANALYZE: 'true' } });
+  execSync('npm run build', {
+    cwd: HUGO,
+    stdio: 'ignore',
+    env: { ...process.env, ANALYZE: 'true' },
+  });
   const report = JSON.parse(fs.readFileSync(path.join(HUGO, '.analyze/bundle.json'), 'utf8'));
   const byPkg: Record<string, { parsed: number; gzip: number }> = {};
-  const walk = (node: any, bundle: string) => {
-    if (node.groups) return node.groups.forEach((g: any) => walk(g, bundle));
-    if (!node.path) return;
-    const m = /node_modules\/((?:@[^/]+\/)?[^/]+)/.exec(node.path);
-    const key = `${bundle}:${m ? m[1] : 'src'}`;
-    byPkg[key] ??= { parsed: 0, gzip: 0 };
-    byPkg[key].parsed += node.parsedSize ?? 0;
-    byPkg[key].gzip += node.gzipSize ?? 0;
-  };
-  for (const b of report) if (/\.js$/.test(b.label)) walk(b, b.label.replace(/\.js$/, ''));
+  for (const meta of Object.values<any>(report.nodeMetas)) {
+    const m = /node_modules\/((?:@[^/]+\/)?[^/]+)/.exec(meta.id);
+    for (const [file, uid] of Object.entries<string>(meta.moduleParts)) {
+      if (!file.endsWith('.js')) continue;
+      const bundle = file.replace(/-[\w-]{8}\.js$/, ''); // drop the content hash
+      const part = report.nodeParts[uid];
+      const key = `${bundle}:${m ? m[1] : 'src'}`;
+      byPkg[key] ??= { parsed: 0, gzip: 0 };
+      byPkg[key].parsed += part.renderedLength ?? 0;
+      byPkg[key].gzip += part.gzipLength ?? 0;
+    }
+  }
   for (const [k, v] of Object.entries(byPkg)) {
     if (v.parsed < 1024) continue; // skip noise under 1 KB
     metrics[`composition.${k}.parsed`] = v.parsed;
@@ -149,8 +180,12 @@ test.afterAll(() => {
   metrics['_meta.date'] = new Date().toISOString().slice(0, 10);
   metrics['_meta.commit'] = process.env.GIT_COMMIT || 'unknown'; // passed in by e2e/run.sh
   const update = !!process.env.METRICS_UPDATE;
-  fs.writeFileSync(update ? BASELINE : CURRENT, JSON.stringify(metrics, Object.keys(metrics).sort(), 2) + '\n');
-  if (update || !fs.existsSync(BASELINE)) return console.log(`metrics written to ${update ? BASELINE : CURRENT}`);
+  fs.writeFileSync(
+    update ? BASELINE : CURRENT,
+    JSON.stringify(metrics, Object.keys(metrics).sort(), 2) + '\n'
+  );
+  if (update || !fs.existsSync(BASELINE))
+    return console.log(`metrics written to ${update ? BASELINE : CURRENT}`);
 
   const base = JSON.parse(fs.readFileSync(BASELINE, 'utf8'));
   const rows = Object.keys({ ...base, ...metrics })
@@ -159,9 +194,14 @@ test.afterAll(() => {
     .map((k) => {
       const [b, c] = [base[k], metrics[k]];
       const d = typeof b === 'number' && typeof c === 'number' ? c - b : NaN;
-      const pct = typeof b === 'number' && b !== 0 && !isNaN(d) ? ` (${d > 0 ? '+' : ''}${((d / b) * 100).toFixed(1)}%)` : '';
+      const pct =
+        typeof b === 'number' && b !== 0 && !isNaN(d)
+          ? ` (${d > 0 ? '+' : ''}${((d / b) * 100).toFixed(1)}%)`
+          : '';
       const mark = d === 0 ? ' ' : /\.(timing|mem)\./.test(k) ? '~' : '*';
       return `${mark} ${k.padEnd(42)} ${String(b ?? '-').padStart(10)} → ${String(c ?? '-').padStart(10)}${d ? pct : ''}`;
     });
-  console.log(`\nmetrics vs baseline (${base['_meta.commit']}); * changed, ~ timing/memory (noisy)\n${rows.join('\n')}`);
+  console.log(
+    `\nmetrics vs baseline (${base['_meta.commit']}); * changed, ~ timing/memory (noisy)\n${rows.join('\n')}`
+  );
 });

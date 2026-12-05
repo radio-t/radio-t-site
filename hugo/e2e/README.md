@@ -13,7 +13,7 @@ npm run metrics:update    # re-record the metrics baseline
 ```
 
 `npm run metrics` covers bundle sizes (raw/gzip/brotli, critical path), JS composition by npm
-package (from webpack-bundle-analyzer, treemap at `.analyze/bundle.html`), and per page: requests,
+package (from rollup-plugin-visualizer, treemap at `.analyze/bundle.html`), and per page: requests,
 JS/CSS bytes, JS coverage, DOM nodes. It also records dependency counts, outdated packages, `npm audit`
 and build time. Timing and memory are medians of 3 loads and still noisy: treat them as rough indicators.
 
@@ -28,6 +28,7 @@ Failure report: `npx playwright show-report e2e/playwright-report`; traces are i
   Chromium only (baselines for every browser would bloat the repo): `tests/__screenshots__/chromium/`.
 - `tests/player.spec.ts`: player play/pause, time-label seek, ±15s, rate, mute, saved
   progress, close, playback across Turbolinks navigation, live stream.
+- `tests/sentry.spec.ts`: the first JS error lazy-loads the Sentry chunk and sends the report (stubbed).
 - `tests/ui.spec.ts`: theme toggle/persistence, mobile menu, search, comment counters,
   last comments, avatars, remark42 embed, pagination, archives, online countdown.
 - `tests/navigation.spec.ts`: Turbolinks in-place page swaps (controllers re-connect, back/forward,
@@ -41,7 +42,7 @@ Failure report: `npx playwright show-report e2e/playwright-report`; traces are i
 - **Network**: `support/stubs.ts` answers remark42, search, images and mp3 (generated silent
   audio, with Range support). Everything else is blocked and reported.
 - **Clock**: starts at `NOW` (Wed 2026-12-02 12:00 UTC). Screenshot tests freeze it.
-  Behaviour tests let it run, because lodash `debounce`/`throttle` stop firing when `Date.now()` is frozen.
+  Behaviour tests let it run, because `debounce`/`throttle` stop firing when `Date.now()` is frozen.
 
 ## Caveat
 

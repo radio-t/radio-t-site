@@ -34,7 +34,7 @@
     document.body.prepend(container);
   }
 
-  fetch('/build/images/icons-sprite.svg?v=1')
+  fetch(window.RADIOT_SPRITE_URL || '/build/images/icons-sprite.svg?v=1') // dev: served by Vite
     .then((r) => r.text())
     .then((data) => {
       container.innerHTML = data;

@@ -1,3 +1,4 @@
+/* global __ENABLE_SENTRY__ -- set by vite.config.mjs */
 let sentryLoading;
 
 /** Unwrap the actual error from an ErrorEvent or PromiseRejectionEvent */
@@ -16,7 +17,7 @@ async function handleException(event) {
       sentryLoading = import('@sentry/browser').then((Sentry) => {
         Sentry.init({
           dsn: 'https://86c7b8de1ad3cf69978fdf409a776f28@o510231.ingest.us.sentry.io/4508265848897536',
-          enabled: process.env.NODE_ENV === 'production' || process.env.ENABLE_SENTRY,
+          enabled: import.meta.env.PROD || __ENABLE_SENTRY__,
           ignoreErrors: [
             'Network Error',
             // Injected by a browser extension, not our code

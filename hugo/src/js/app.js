@@ -1,16 +1,10 @@
-import './sentry'
+import './sentry';
+import './stimulus';
+import { startTurbolinks } from './turbolinks';
+import { startQuicklink } from './quicklink';
 
-
-if (process.env.NODE_ENV !== 'production') {
-  // Include here for dev, but inline for prod
-  require('./inline');
+// dev runs without Turbolinks unless VITE_TURBO=1 (`npm run dev:turbo`), so HMR stays simple
+if (import.meta.env.PROD || import.meta.env.VITE_TURBO) {
+  startTurbolinks();
+  startQuicklink();
 }
-
-require('./stimulus');
-
-if (process.env.NODE_ENV === 'production' || process.env.MIX_TURBO) {
-  require('./turbolinks');
-  require('./quicklink');
-}
-
-

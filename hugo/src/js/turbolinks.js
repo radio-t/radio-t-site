@@ -12,23 +12,27 @@ const events = [
   'turbolinks:render',
   'turbolinks:load',
 ];
-events.forEach((eventName) => document.addEventListener(eventName, (e) => debug('turbolinks', e)));
+export function startTurbolinks() {
+  events.forEach((eventName) =>
+    document.addEventListener(eventName, (e) => debug('turbolinks', e))
+  );
 
-Turbolinks.start();
+  Turbolinks.start();
 
-document.addEventListener('theme:change', function () {
-  Turbolinks.clearCache();
-});
-
-// open external links in new tab
-document.addEventListener('turbolinks:load', () => {
-  [].forEach.call(document.links, (link) => {
-    if (link.hostname !== window.location.hostname) {
-      link.rel = link.rel.length ? `${link.rel} noopener` : 'noopener';
-      link.target = '_blank';
-    }
+  document.addEventListener('theme:change', function () {
+    Turbolinks.clearCache();
   });
-});
+
+  // open external links in new tab
+  document.addEventListener('turbolinks:load', () => {
+    [].forEach.call(document.links, (link) => {
+      if (link.hostname !== window.location.hostname) {
+        link.rel = link.rel.length ? `${link.rel} noopener` : 'noopener';
+        link.target = '_blank';
+      }
+    });
+  });
+}
 
 // Prevent issuing requests to same-page anchors
 // https://github.com/turbolinks/turbolinks/issues/75#issuecomment-445325162

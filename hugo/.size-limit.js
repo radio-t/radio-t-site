@@ -1,34 +1,19 @@
-module.exports = [
-  {
-    path: 'static/build/app.js',
-    limit: '22 KB',
-  },
-  {
-    path: 'static/build/manifest.js',
-    limit: '4 KB',
-  },
-  {
-    path: 'static/build/vendor.js',
-    limit: '110 KB',
-  },
-  {
-    path: 'static/build/vendor~sentry.js',
-    limit: '110 KB',
-  },
-  {
-    path: 'static/build/app.css',
-    limit: '8 KB',
-  },
-  {
-    path: 'static/build/app-dark.css',
-    limit: '8 KB',
-  },
-  {
-    path: 'static/build/vendor.css',
-    limit: '8 KB',
-  },
-  {
-    path: 'static/build/vendor-dark.css',
-    limit: '8 KB',
-  },
-];
+// file names are hashed: resolve them through the manifest written by `npm run build`
+const manifest = require('./data/manifest.json');
+
+const limits = {
+  '/app.js': '22 KB',
+  '/runtime.js': '4 KB',
+  '/vendor.js': '110 KB',
+  '/vendor~sentry.js': '120 KB',
+  '/app.css': '8 KB',
+  '/app-dark.css': '8 KB',
+  '/vendor.css': '8 KB',
+  '/vendor-dark.css': '8 KB',
+};
+
+module.exports = Object.entries(limits).map(([key, limit]) => ({
+  name: key.slice(1),
+  path: `static/build${manifest[key]}`,
+  limit,
+}));

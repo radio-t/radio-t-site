@@ -2,14 +2,14 @@ FROM node:26-alpine AS build
 
 WORKDIR /app
 RUN npm install -g npm@12
-COPY hugo/package.json hugo/package-lock.json hugo/.npmrc ./
-RUN npm ci --omit=dev --omit optional
+COPY hugo/package.json hugo/package-lock.json ./
+RUN npm ci --omit=dev
 
 ARG DO_NOT_MINIFY
 
 ENV NODE_ENV=production
 
-COPY ./hugo/webpack.mix.js ./hugo/tsconfig.json ./hugo/.babelrc.js /app/
+COPY ./hugo/vite.config.mjs /app/
 COPY ./hugo/src/ /app/src/
 COPY ./hugo/layouts /app/layouts/
 

@@ -1,6 +1,15 @@
 import { Application } from 'stimulus';
-import { definitionsFromContext } from 'stimulus/webpack-helpers';
 
 const application = Application.start();
-const context = require.context('./controllers', true, /\.jsx?$/);
-application.load(definitionsFromContext(context));
+
+// same identifiers as stimulus/webpack-helpers: ./foo_bar_controller.js -> "foo-bar"
+const modules = import.meta.glob('./controllers/**/*_controller.{js,jsx}', { eager: true });
+application.load(
+  Object.entries(modules).map(([path, module]) => ({
+    identifier: path
+      .replace(/^\.\/controllers\/(.+)_controller\.jsx?$/, '$1')
+      .replace(/_/g, '-')
+      .replace(/\//g, '--'),
+    controllerConstructor: module.default,
+  }))
+);

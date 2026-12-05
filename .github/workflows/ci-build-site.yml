@@ -125,6 +125,24 @@ jobs:
           find ${{ steps.set-dirs.outputs.old_dir }}/public -type f -exec sed -i 's/\(js\|css\)?id=[^"'\''"]\+/\1/g' {} +
           find ${{ steps.set-dirs.outputs.new_dir }}/public -type f -exec sed -i 's/\(js\|css\)?id=[^"'\''"]\+/\1/g' {} +
 
+      - name: Remove content hashes from asset file names
+        env:
+          OLD: ${{ steps.set-dirs.outputs.old_dir }}/public
+          NEW: ${{ steps.set-dirs.outputs.new_dir }}/public
+        run: |
+          # Vite puts the hash in the file name (build/app-B6ErBSpN.js): strip it from references
+          # (incl. the JSON-escaped build\/ form in the inline theme script and ./chunk imports)
+          # and from the files, so only assets whose content changed show up in the diff
+          ext='js|css|svg|png|jpe?g|gif|webp|woff2?'
+          for dir in "$OLD" "$NEW"; do
+            find "$dir" -type f \( -name '*.html' -o -name '*.css' -o -name '*.js' -o -name '*.xml' -o -name '*.json' \) \
+              -exec sed -i -E "s#((build(\\\\)?/|\./)([^\"' )]*/)?[^/\"' )]+)-[A-Za-z0-9_-]{8}\.($ext)#\1.\5#g" {} +
+            find "$dir/build" -type f | while read -r f; do
+              n=$(echo "$f" | sed -E "s#-[A-Za-z0-9_-]{8}\.($ext)\$#.\1#")
+              [ "$n" = "$f" ] || mv "$f" "$n"
+            done
+          done
+
       - name: Generate diff
         run: |
           # Generate initial diff
