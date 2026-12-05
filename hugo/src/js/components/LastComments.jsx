@@ -1,7 +1,7 @@
 import { h } from 'preact';
 import { useCallback, useEffect, useState } from 'preact/hooks';
 import { fetchJSON } from '../http-get';
-import locale from 'date-fns/locale/ru';
+import { ru as locale } from 'date-fns/locale/ru';
 import { formatDistanceToNowStrict, format, parseISO } from 'date-fns';
 import { getTextSnippet } from '../utils';
 const COMMENT_NODE_CLASSNAME_PREFIX = 'remark42__comment-';

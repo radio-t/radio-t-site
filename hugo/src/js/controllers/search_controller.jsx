@@ -1,6 +1,6 @@
 import { h, render } from 'preact';
 import { format, parseISO } from 'date-fns';
-import locale from 'date-fns/locale/ru';
+import { ru as locale } from 'date-fns/locale/ru';
 import { debounce } from 'es-toolkit';
 import Mark from 'mark.js';
 import Controller from '../base_controller';
