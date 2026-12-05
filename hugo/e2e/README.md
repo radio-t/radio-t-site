@@ -8,7 +8,14 @@ npm run test:e2e          # chromium only (fast)
 npm run test:e2e:full     # chromium + firefox + webkit (screenshots: chromium only)
 npm run test:e2e:update   # re-record screenshots after an intended visual change
 npm run test:e2e -- -g podcast            # extra args go to `playwright test`
+npm run metrics           # bundle/page/deps metrics vs metrics/baseline.json (report only)
+npm run metrics:update    # re-record the metrics baseline
 ```
+
+`npm run metrics` covers bundle sizes (raw/gzip/brotli, critical path), JS composition by npm
+package (from webpack-bundle-analyzer, treemap at `.analyze/bundle.html`), and per page: requests,
+JS/CSS bytes, JS coverage, DOM nodes. It also records dependency counts, outdated packages, `npm audit`
+and build time. Timing and memory are medians of 3 loads and still noisy: treat them as rough indicators.
 
 Needs Docker running. The first run builds the image and installs `node_modules` into a
 Docker volume (`radio-t-site-e2e-node-modules`). Later runs reinstall only when `package-lock.json` changes.

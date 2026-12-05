@@ -80,9 +80,17 @@ mix.webpackConfig({
 });
 
 if (process.env.ANALYZE) {
+  // writes files instead of starting a server, so it also works in docker/CI:
+  // .analyze/bundle.html (treemap) and .analyze/bundle.json (data for e2e metrics)
+  const path = require('path');
   const { BundleAnalyzerPlugin } = require('webpack-bundle-analyzer');
-
-  mix.webpackConfig({ plugins: [new BundleAnalyzerPlugin()] });
+  const out = (f) => path.resolve(__dirname, '.analyze', f);
+  mix.webpackConfig({
+    plugins: [
+      new BundleAnalyzerPlugin({ analyzerMode: 'static', reportFilename: out('bundle.html'), openAnalyzer: false }),
+      new BundleAnalyzerPlugin({ analyzerMode: 'json', reportFilename: out('bundle.json') }),
+    ],
+  });
 }
 
 // Production and Development Paths

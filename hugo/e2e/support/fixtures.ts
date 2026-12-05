@@ -12,7 +12,10 @@ export const test = base.extend<{ theme: Theme; frozenClock: boolean; guard: voi
   context: async ({ context, theme }, use) => {
     await context.addInitScript((t) => {
       // theme is read from localStorage by the inline head script
-      if (!localStorage.getItem('theme')) localStorage.setItem('theme', t);
+      // (try: localStorage throws on about:blank and other opaque origins)
+      try {
+        if (!localStorage.getItem('theme')) localStorage.setItem('theme', t);
+      } catch {}
     }, theme);
     await use(context);
   },

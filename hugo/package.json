@@ -15,7 +15,9 @@
     "eslint": "eslint '**/*.{js,jsx,ts,tsx}'",
     "test:e2e": "e2e/run.sh",
     "test:e2e:full": "E2E_FULL=1 e2e/run.sh",
-    "test:e2e:update": "e2e/run.sh --update-snapshots"
+    "test:e2e:update": "e2e/run.sh --update-snapshots",
+    "metrics": "E2E_METRICS=1 e2e/run.sh",
+    "metrics:update": "E2E_METRICS=1 METRICS_UPDATE=1 e2e/run.sh"
   },
   "dependencies": {
     "@babel/plugin-proposal-class-properties": "^7.18.6",

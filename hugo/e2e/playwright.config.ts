@@ -2,6 +2,7 @@ import { defineConfig, devices } from '@playwright/test';
 
 const PORT = 1414;
 const full = !!process.env.E2E_FULL;
+const metrics = !!process.env.E2E_METRICS;
 
 const browsers = [
   { name: 'chromium', use: { ...devices['Desktop Chrome'] } },
@@ -37,7 +38,10 @@ export default defineConfig({
     actionTimeout: 5_000,
     navigationTimeout: 10_000,
   },
-  projects: browsers,
+  // metrics/ is a report, not a test: only runs via `npm run metrics`
+  projects: metrics
+    ? [{ name: 'metrics', testDir: './metrics', timeout: 120_000, use: { ...devices['Desktop Chrome'] } }]
+    : browsers,
   webServer: {
     // production asset build (npm run build) must exist; e2e/run.sh does it
     command: `hugo server --config config.toml,e2e/hugo.toml --port ${PORT} --bind 0.0.0.0 --baseURL http://localhost:${PORT}/ --appendPort=false --disableLiveReload --renderToMemory --minify`,

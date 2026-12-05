@@ -11,7 +11,8 @@ docker build -q -t "$IMAGE" "$HUGO_DIR/e2e" >/dev/null
 # node_modules lives in a docker volume: host (macOS) modules can't run on Linux
 exec docker run --rm --init --ipc=host \
   $([ -t 1 ] && echo -t) \
-  -e E2E_FULL -e CI \
+  -e GIT_COMMIT="$(git -C "$HUGO_DIR" rev-parse --short HEAD 2>/dev/null)" \
+  -e E2E_FULL -e E2E_METRICS -e METRICS_UPDATE -e CI \
   -v "$HUGO_DIR:/work" \
   -v radio-t-site-e2e-node-modules:/work/node_modules \
   "$IMAGE" sh -c '
