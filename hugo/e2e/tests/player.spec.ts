@@ -132,6 +132,37 @@ test('audio keeps playing across in-place navigation', async ({ page }) => {
   await expect(page.locator('.post-podcast')).toHaveClass(/playing/);
 });
 
+test('a seek waiting for the duration is dropped when another episode starts', async ({ page }) => {
+  // WebKit can report duration 0 after canplay, so the seek waits; force that in every browser
+  await page.evaluate(() => {
+    const desc = Object.getOwnPropertyDescriptor(HTMLMediaElement.prototype, 'duration')!;
+    (window as any).__zeroDuration = true;
+    Object.defineProperty(HTMLMediaElement.prototype, 'duration', {
+      configurable: true,
+      get() {
+        return (window as any).__zeroDuration ? 0 : desc.get!.call(this);
+      },
+    });
+  });
+  await page.locator('.post-podcast-content em', { hasText: '01:14:57' }).click();
+  await expect.poll(async () => (await audioState(page)).paused).toBe(false);
+  expect((await audioState(page)).time).toBeLessThan(60); // still waiting to seek
+
+  // another episode, from the list (in-place navigation keeps the player)
+  await page.locator('a[href="/"]').first().click();
+  await expect(page).toHaveURL(/\/$/);
+  const other = page.locator('.posts-list-item', {
+    has: page.locator('a[href="/p/2026/11/21/podcast-1039/"]'),
+  });
+  await other.hover();
+  await other.locator('.cover-play-button').click();
+  await expect.poll(async () => (await audioState(page)).src).toContain('rt_podcast1039.mp3');
+  await page.evaluate(() => ((window as any).__zeroDuration = false));
+  await expect.poll(async () => (await audioState(page)).paused).toBe(false);
+  await page.waitForTimeout(1_000);
+  expect((await audioState(page)).time).toBeLessThan(60); // not 1040's 01:14:57
+});
+
 test('live stream plays at 1x and the episode keeps its own rate', async ({ page }) => {
   await page.clock.setSystemTime(new Date('2026-12-05T21:00:00Z')); // play button only shows on air
   await page.goto(PODCAST);

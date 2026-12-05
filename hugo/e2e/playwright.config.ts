@@ -10,14 +10,7 @@ const browsers = [
     ? [
         // screenshots only on Chromium: baselines for every browser would bloat the repo
         { name: 'firefox', use: { ...devices['Desktop Firefox'] }, testIgnore: /visual\.spec/ },
-        // 1 retry: Linux WebKit's GStreamer audio sometimes misses seeks/duration on the stub mp3
-        // (~1 in 30 player tests, also before the modernization); Safari itself uses AVFoundation
-        {
-          name: 'webkit',
-          retries: 1,
-          use: { ...devices['Desktop Safari'] },
-          testIgnore: /visual\.spec/,
-        },
+        { name: 'webkit', use: { ...devices['Desktop Safari'] }, testIgnore: /visual\.spec/ },
       ]
     : []),
 ];
