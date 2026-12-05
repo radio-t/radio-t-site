@@ -20,14 +20,11 @@
     "metrics:update": "E2E_METRICS=1 METRICS_UPDATE=1 e2e/run.sh"
   },
   "dependencies": {
-    "@babel/plugin-proposal-class-properties": "^7.18.6",
     "@babel/plugin-transform-react-jsx": "^7.3.0",
     "@sentry/browser": "^8.34.0",
     "bootstrap": "^4.6.2",
     "buffer": "^6.0.3",
-    "core-js": "^3.49.0",
     "cross-env": "^5.2.0",
-    "custom-event-polyfill": "^1.0.7",
     "date-fns": "^2.16.1",
     "imagesloaded": "^4.1.4",
     "laravel-mix": "^6.0.49",
@@ -43,7 +40,6 @@
     "sass-loader": "^8.0.2",
     "scriptjs": "^2.5.9",
     "smooth-scroll": "^16.1.3",
-    "smoothscroll-polyfill": "^0.4.4",
     "stimulus": "^1.1.1",
     "ts-loader": "^6.2.2",
     "turbolinks": "^5.2.0",
@@ -68,5 +64,12 @@
   "overrides": {
     "elliptic": "^6.6.1",
     "uuid": "^11.1.1"
-  }
+  },
+  "browserslist": [
+    "chrome >= 80",
+    "edge >= 80",
+    "firefox >= 72",
+    "safari >= 13.1",
+    "ios_saf >= 13.4"
+  ]
 }

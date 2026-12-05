@@ -1,5 +1,3 @@
-// TODO: fix babel-loader and use import
-require('./polyfills');
 import './sentry'
 
 
