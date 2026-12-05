@@ -4,12 +4,24 @@ import { test, expect, settle } from '../support/fixtures';
 
 const markDocument = (page) => page.evaluate(() => ((window as any).__sameDocument = true));
 const isSameDocument = (page) => page.evaluate(() => (window as any).__sameDocument === true);
-const prefetched = (page) =>
-  page
-    .locator('head link[rel="prefetch"]')
-    .evaluateAll((ls: HTMLLinkElement[]) =>
-      ls.map((l) => new URL(l.href).pathname + new URL(l.href).hash)
-    );
+// quicklink uses <link rel=prefetch> or, where unsupported (WebKit), fetch(): watch the network.
+// Returns a getter for prefetched page paths (with hash, if the link had one).
+const trackPrefetch = (page) => {
+  const urls: string[] = [];
+  page.on('request', (req) => {
+    const url = new URL(req.url());
+    if (req.isNavigationRequest() || url.origin !== new URL(page.url()).origin) return;
+    if (url.pathname.endsWith('/')) urls.push(url.pathname + url.hash);
+  });
+  return async () => {
+    const links = await page
+      .locator('head link[rel="prefetch"]')
+      .evaluateAll((ls: HTMLLinkElement[]) =>
+        ls.map((l) => new URL(l.href).pathname + new URL(l.href).hash)
+      );
+    return [...new Set([...urls, ...links])];
+  };
+};
 
 test.describe('turbolinks', () => {
   test('link click swaps page in place and new page controllers work', async ({ page }) => {
@@ -94,12 +106,13 @@ test.describe('turbolinks', () => {
 
 test.describe('quicklink', () => {
   test('prefetches same-origin links in viewport', async ({ page }) => {
+    const prefetched = trackPrefetch(page);
     await page.goto('/');
     await settle(page);
-    await expect.poll(() => prefetched(page)).toContain('/p/2026/12/01/prep-1041/');
+    await expect.poll(prefetched).toContain('/p/2026/12/01/prep-1041/');
     // same-page anchors (href="#...") are ignored. Note: links to *other* pages with a
     // hash (e.g. /p/.../#comments) are prefetched again; documented current behaviour.
-    const urls = await prefetched(page);
+    const urls = await prefetched();
     expect(
       urls.filter((u) => u.startsWith('/#')),
       `prefetched: ${urls}`
@@ -107,10 +120,11 @@ test.describe('quicklink', () => {
   });
 
   test('skips links inside [noprefetch]', async ({ page }) => {
+    const prefetched = trackPrefetch(page);
     await page.goto('/archives/');
     await settle(page);
     // wait until quicklink has run (navbar links are in viewport and allowed)
-    await expect.poll(() => prefetched(page)).toContain('/about/');
+    await expect.poll(prefetched).toContain('/about/');
     const blocked = await page
       .locator('[noprefetch] a')
       .evaluateAll((as: HTMLAnchorElement[]) => as.map((a) => a.pathname));
@@ -121,7 +135,7 @@ test.describe('quicklink', () => {
     );
     const onlyBlocked = blocked.filter((p) => !allowed.has(p));
     expect(onlyBlocked.length).toBeGreaterThan(0);
-    const urls = await prefetched(page);
+    const urls = await prefetched();
     expect(urls.filter((u) => onlyBlocked.includes(u))).toEqual([]);
   });
 });
