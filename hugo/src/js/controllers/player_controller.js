@@ -1,4 +1,4 @@
-import { debounce, capitalize, throttle } from 'lodash';
+import { debounce, capitalize, throttle } from 'es-toolkit';
 
 import { Events } from '../events';
 import Controller from '../base_controller';

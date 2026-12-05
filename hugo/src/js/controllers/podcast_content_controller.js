@@ -1,5 +1,4 @@
-import throttle from 'lodash/throttle';
-import find from 'lodash/find';
+import { throttle } from 'es-toolkit';
 
 import Controller from '../base_controller';
 import { composeTime, parseTime, getLocalStorage } from '../utils';
@@ -92,7 +91,7 @@ export default class extends Controller {
     }
 
     for (let li of this.element.querySelectorAll('ul:first-of-type li')) {
-      let timeLabel = find(li.children, (child) => {
+      let timeLabel = Array.from(li.children).find((child) => {
         return child.tagName === 'EM' && child.textContent.match(/^(\d+:)?\d+:\d+$/);
       });
 

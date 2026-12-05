@@ -2,7 +2,9 @@ import { test, expect, settle } from '../support/fixtures';
 import { NOW } from '../support/stubs';
 
 const linkMedia = (page, theme: string) =>
-  page.locator(`link[data-theme="${theme}"]`).evaluateAll((ls: HTMLLinkElement[]) => ls.map((l) => l.media));
+  page
+    .locator(`link[data-theme="${theme}"]`)
+    .evaluateAll((ls: HTMLLinkElement[]) => ls.map((l) => l.media));
 
 test.describe('theme', () => {
   test('toggle switches stylesheets, persists, and updates remark42', async ({ page }) => {
@@ -14,7 +16,10 @@ test.describe('theme', () => {
     await expect.poll(() => linkMedia(page, 'dark')).toEqual(['', '']);
     await expect.poll(() => linkMedia(page, 'light')).toEqual(['none', 'none']);
     expect(await page.evaluate(() => localStorage.getItem('theme'))).toBe('dark');
-    expect(await page.evaluate(() => (window as any).__remark42.calls)).toContainEqual(['theme', 'dark']);
+    expect(await page.evaluate(() => (window as any).__remark42.calls)).toContainEqual([
+      'theme',
+      'dark',
+    ]);
 
     await page.reload();
     await settle(page);
@@ -86,9 +91,12 @@ test.describe('comments', () => {
       const m = /^(\d+)\s(\S+)$/.exec(text.trim());
       expect(m, text).not.toBeNull();
       const n = Number(m![1]);
-      const want = n % 10 === 1 && n % 100 !== 11 ? 'комментарий'
-        : [2, 3, 4].includes(n % 10) && ![12, 13, 14].includes(n % 100) ? 'комментария'
-        : 'комментариев';
+      const want =
+        n % 10 === 1 && n % 100 !== 11
+          ? 'комментарий'
+          : [2, 3, 4].includes(n % 10) && ![12, 13, 14].includes(n % 100)
+            ? 'комментария'
+            : 'комментариев';
       expect(m![2], text).toBe(want);
     }
   });
@@ -101,7 +109,8 @@ test.describe('comments', () => {
     await expect(items.first()).toContainText('Алиса');
     await expect(items.first()).toContainText('5 минут назад');
     await expect(items.first().locator('a').first()).toHaveAttribute(
-      'href', '/p/2026/12/01/prep-1041/#remark42__comment-c0'
+      'href',
+      '/p/2026/12/01/prep-1041/#remark42__comment-c0'
     );
   });
 
@@ -111,6 +120,44 @@ test.describe('comments', () => {
     const avatars = page.locator('.comments-counter-avatars').first();
     await avatars.scrollIntoViewIfNeeded();
     await expect(avatars.locator('.comments-counter-avatars-item')).toHaveCount(8);
+  });
+
+  test('avatars are not reloaded on back/forward (restored from the navigation cache)', async ({
+    page,
+    context,
+  }) => {
+    // counts how often an avatar strip starts loading (gets the 'loaded' class), page-wide
+    await context.addInitScript(() => {
+      (window as any).__avatarLoads = 0;
+      new MutationObserver((records) => {
+        for (const r of records) {
+          const el = r.target as Element;
+          if (
+            el.classList.contains('comments-counter-avatars') &&
+            el.classList.contains('loaded') &&
+            !(r.oldValue || '').includes('loaded')
+          )
+            (window as any).__avatarLoads++;
+        }
+      }).observe(document, {
+        subtree: true,
+        attributes: true,
+        attributeFilter: ['class'],
+        attributeOldValue: true,
+      });
+    });
+    await page.goto('/');
+    await settle(page);
+    const avatars = page.locator('.comments-counter-avatars').first();
+    await avatars.scrollIntoViewIfNeeded();
+    await expect(avatars.locator('.comments-counter-avatars-item')).toHaveCount(8);
+    await expect.poll(() => page.evaluate(() => (window as any).__avatarLoads)).toBe(1);
+    await page.locator('#navbar .nav-link', { hasText: /о нас/i }).first().click();
+    await expect(page).toHaveURL(/\/about\/$/);
+    await page.goBack();
+    await expect(avatars.locator('.comments-counter-avatars-item')).toHaveCount(8);
+    await page.waitForTimeout(500);
+    expect(await page.evaluate(() => (window as any).__avatarLoads)).toBe(1);
   });
 
   test('embed gets page url and theme', async ({ page }) => {
@@ -145,11 +192,58 @@ test.describe('home & archives', () => {
     const ranges = page.locator('[data-target="archives.range"]');
     expect(await ranges.count()).toBeGreaterThan(1);
     await expect(ranges.first()).toHaveText(/^\d+ – \d+$/);
-    const yearLink = page.locator('a[href^="#year-"]').last();
-    const target = (await yearLink.getAttribute('href'))!;
-    await yearLink.click();
-    await expect(page.locator(target)).toBeInViewport();
+    // anchors are zero-height: check the scroll lands them at the viewport top (or the page end)
+    const scrollsTo = async (i: number) => {
+      const link = page.locator('a[href^="#year-"]').nth(i);
+      await link.click();
+      await expect
+        .poll(async () => {
+          await page.clock.runFor(100); // the old smooth-scroll lib animated via rAF
+          return link.evaluate((a: HTMLAnchorElement) => {
+            const top = document.getElementById(a.hash.slice(1))!.getBoundingClientRect().top;
+            const atEnd = Math.ceil(scrollY + innerHeight) >= document.documentElement.scrollHeight;
+            return Math.abs(top) <= 1 || (atEnd && top > 0);
+          });
+        })
+        .toBe(true);
+      expect(new URL(page.url()).hash).toBe(''); // smooth scroll doesn't write the hash
+    };
+    const years = await ranges.count();
+    await scrollsTo(years - 1);
+    await scrollsTo(0);
+
+    // still works on the page restored from the Turbolinks cache
+    await page
+      .locator('#navbar .nav-link', { hasText: /подкасты/i })
+      .first()
+      .click();
+    await expect(page).not.toHaveURL(/archives/);
+    await page.goBack();
+    await expect(page).toHaveURL(/\/archives\/$/);
+    await scrollsTo(years - 1);
+    await scrollsTo(1);
   });
+});
+
+// the old smooth-scroll lib: easeOutCubic, at most 400 ms (native smooth scroll: up to 1.5 s in Chrome)
+test('archives year link scroll is fast and eases out, like the old smooth-scroll lib', async ({
+  page,
+}) => {
+  await page.goto('/archives/');
+  await settle(page);
+  const link = page.locator('a[href^="#year-"]').last();
+  const targetY = await link.evaluate((a: HTMLAnchorElement) =>
+    Math.min(
+      document.getElementById(a.hash.slice(1))!.getBoundingClientRect().top + scrollY,
+      document.documentElement.scrollHeight - innerHeight
+    )
+  );
+  expect(targetY).toBeGreaterThan(1000);
+  await link.click();
+  await page.clock.runFor(100);
+  expect(await page.evaluate(() => scrollY)).toBeGreaterThan(targetY * 0.4);
+  await page.clock.runFor(350);
+  expect(Math.abs((await page.evaluate(() => scrollY)) - targetY)).toBeLessThanOrEqual(1);
 });
 
 test.describe('online countdown', () => {
@@ -164,7 +258,9 @@ test.describe('online countdown', () => {
     await page.clock.setSystemTime(new Date('2026-12-05T21:00:00Z'));
     await page.goto('/');
     await settle(page);
-    await expect(page.locator('.banner-online [data-target="online.time"]')).toHaveText('Мы в эфире!');
+    await expect(page.locator('.banner-online [data-target="online.time"]')).toHaveText(
+      'Мы в эфире!'
+    );
     await expect(page.locator('.banner-online')).toHaveClass(/is-online/);
   });
 });

@@ -1,7 +1,7 @@
 import { h, render } from 'preact';
 import { format, parseISO } from 'date-fns';
 import locale from 'date-fns/locale/ru';
-import debounce from 'lodash/debounce';
+import { debounce } from 'es-toolkit';
 import Mark from 'mark.js';
 import Controller from '../base_controller';
 import { fetchJSON } from '../http-get';
@@ -72,7 +72,9 @@ export default class extends Controller {
 
   makeSearchRequest = debounce(async (query) => {
     if (this.searchQuery !== query) return;
-    const data = await fetchJSON(`https://radio-t.com/site-api/search?q=${encodeURIComponent(query)}`);
+    const data = await fetchJSON(
+      `https://radio-t.com/site-api/search?q=${encodeURIComponent(query)}`
+    );
     if (this.searchQuery !== query) return;
     this.destroy();
     this.scrollTarget.scrollTo(0, 0);

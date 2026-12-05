@@ -1,5 +1,5 @@
-import $script from 'scriptjs';
 import Controller from '../base_controller';
+import { loadScript } from '../utils';
 
 export default class extends Controller {
   initialize() {
@@ -9,6 +9,6 @@ export default class extends Controller {
       // activationElement: this.element,
       // targetElement: '.gitter-sidecar-container',
     };
-    $script.get('https://sidecar.gitter.im/dist/sidecar.v1.js', () => {});
+    loadScript('https://sidecar.gitter.im/dist/sidecar.v1.js');
   }
 }
