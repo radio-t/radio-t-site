@@ -157,7 +157,7 @@ export async function stubNetwork(context: BrowserContext, unexpected: string[])
     if (req.resourceType() === 'image')
       return route.fulfill({ contentType: 'image/jpeg', body: COVER });
 
-    // analytics, gitter, sentry etc. Record so a new dependency doesn't go unnoticed.
+    // analytics, sentry etc. Record so a new dependency doesn't go unnoticed.
     unexpected.push(req.url());
     return route.abort('blockedbyclient');
   });
