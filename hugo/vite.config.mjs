@@ -62,6 +62,27 @@ function hugoAssets() {
 const purge = purgecss({
   content: ['layouts/**/*.html', 'src/**/*.{js,ts,jsx,tsx}'],
   safelist: {
+    // elements that only appear in posts (markdown, raw HTML): the content globs above don't see them
+    standard: [
+      'hr',
+      'ol',
+      'dl',
+      'dt',
+      'dd',
+      'blockquote',
+      'table',
+      'thead',
+      'tbody',
+      'tr',
+      'th',
+      'td',
+      'del',
+      'sub',
+      'sup',
+      'details',
+      'summary',
+      'mark', // search highlights: only JS creates <mark>
+    ],
     deep: [
       /is-online/,
       /has-audio/,

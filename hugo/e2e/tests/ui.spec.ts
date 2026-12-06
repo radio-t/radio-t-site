@@ -94,6 +94,8 @@ test.describe('search', () => {
     await expect(items.first()).toContainText('Радио-Т 1040');
     await expect(items.first()).toContainText('28 нояб. 2026');
     await expect(items.first().locator('mark')).toHaveText('web');
+    // Bootstrap's mark style (PurgeCSS must keep it: only JS creates <mark>)
+    await expect(items.first().locator('mark')).toHaveCSS('background-color', 'rgb(252, 251, 53)');
 
     await page.locator('#page-search-input').press('Escape');
     await expect(search).toBeHidden();
