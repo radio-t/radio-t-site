@@ -14,7 +14,7 @@ filename = "rt_podcast26"
 - HP рабочие станции теперь на Linux
 - Microsoft ответит Googlу и убьёт jpeg
 - RHEL 5 на походе
-- 10 [расширений]("http://www.lifehack.org/articles/productivity/top-10-firefox-extensions-to-improve-your-productivity.html) для Firefox
+- 10 [расширений](http://www.lifehack.org/articles/productivity/top-10-firefox-extensions-to-improve-your-productivity.html) для Firefox
 
 [аудио](https://cdn.radio-t.com/rt_podcast26.mp3)
 <audio src="https://cdn.radio-t.com/rt_podcast26.mp3" preload="none"></audio>
