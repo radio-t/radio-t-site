@@ -17,3 +17,11 @@ Netlify login.
 
 Fix: set the dev-radio-t project's Hugo version to the Dockerfile's `HUGO_VER` and its Node version to the
 Dockerfile's base image, or disconnect the project so PRs stop carrying the check.
+
+## Resolved (2026-12-07, #559)
+
+The log confirmed Hugo 0.84.4 from the dashboard's `HUGO_VERSION`. With that fixed, the build still
+failed: `config.demo.toml` was a 2021 copy of `config.toml` that missed later settings (the `[security]`
+allowance for `content/archives.html`). The dashboard now has `HUGO_VERSION` 0.171.0 and builds with
+`hugo --minify --baseURL "$DEPLOY_PRIME_URL"` from the real `config.toml`; `hugo/netlify.toml` keeps the
+same settings in the repo (it overrides the dashboard) and `config.demo.toml` is gone.

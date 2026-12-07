@@ -1,0 +1,13 @@
+# Netlify deploy previews (project dev-radio-t). Production is built by the
+# repo-root Dockerfile, not Netlify. Settings here override the Netlify dashboard.
+[build]
+  command = """
+    npm run prod && hugo --minify --baseURL "$DEPLOY_PRIME_URL" && \
+    printf 'User-agent: *\\nDisallow: /\\n' >> public/robots.txt
+  """
+  publish = "public"
+
+[build.environment]
+  # keep in sync with HUGO_VER in the repo-root Dockerfile and hugo/e2e/Dockerfile
+  HUGO_VERSION = "0.171.0"
+  # Node comes from .nvmrc

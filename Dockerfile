@@ -30,6 +30,7 @@ RUN \
     echo "CDT" > /etc/timezone && date && \
     rm -rf /var/cache/apk/*
 
+# keep in sync with hugo/e2e/Dockerfile and HUGO_VERSION in hugo/netlify.toml
 ENV HUGO_VER=0.171.0
 ADD https://github.com/gohugoio/hugo/releases/download/v${HUGO_VER}/hugo_${HUGO_VER}_linux-amd64.tar.gz /tmp/hugo.tar.gz
 RUN \

@@ -11,3 +11,8 @@ all fail on that PR while they pass on master. The upgrade needs `hugo/.eslintrc
 `eslint.config.js`, the typescript-eslint and eslint-config-prettier packages moved to versions that
 support flat config, and `.eslintignore` folded into the config's `ignores`. The size and site-build
 failures run through Mix, so check them separately once lint passes.
+
+## Resolved (2026-12-07, #559)
+
+ESLint is replaced by Oxlint (`hugo/.oxlintrc.json`), so there is no `.eslintrc` left to migrate, and the
+Mix build is replaced by Vite.
