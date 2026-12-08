@@ -253,15 +253,19 @@ function restoreScrollAfterFullLoad() {
   const position = scrolls.get(entryId);
   if (!position) return;
   window.scrollTo(...position);
-  const landed = window.scrollY;
   const restoredId = entryId;
-  // images and fonts may still grow the page: try again once everything has loaded, unless the
-  // reader has scrolled or navigated away meanwhile
+  // layout shifts can move scrollY without reader input
+  let readerActive = false;
+  const inputs = ['wheel', 'touchmove', 'keydown', 'pointerdown'];
+  const onInput = () => (readerActive = true);
+  inputs.forEach((e) => window.addEventListener(e, onInput, { passive: true }));
+  // images and fonts may still grow the page: try again once everything has loaded
   window.addEventListener(
     'load',
     () => {
-      const untouched = entryId === restoredId && window.scrollY === landed;
-      if (untouched && landed < position[1]) window.scrollTo(...position);
+      inputs.forEach((e) => window.removeEventListener(e, onInput));
+      if (readerActive || entryId !== restoredId || window.scrollY >= position[1]) return;
+      window.scrollTo(...position);
     },
     { once: true }
   );

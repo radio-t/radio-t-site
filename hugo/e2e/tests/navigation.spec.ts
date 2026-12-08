@@ -371,6 +371,27 @@ test.describe('in-place navigation: overlapping visits and edge cases', () => {
     expect(await isSameDocument(page)).toBe(false);
   });
 
+  const wheelUp = async (page, dy: number) => {
+    const pageScrollY = () => page.evaluate(() => Math.round(window.scrollY));
+    const before = await pageScrollY();
+    await page.mouse.move(300, 300);
+    await page.mouse.wheel(0, -dy);
+    await expect.poll(pageScrollY).toBeLessThan(before);
+    let last = -1;
+    await expect
+      .poll(
+        async () => {
+          const y = await pageScrollY();
+          const still = y === last;
+          last = y;
+          return still;
+        },
+        { intervals: [250] }
+      )
+      .toBe(true);
+    return last;
+  };
+
   test('scrolling before load stops the scroll restore after a reload', async ({ page }) => {
     // regression: the load-time retry pulled the reader back down after he scrolled up
     const pageScrollY = () => page.evaluate(() => Math.round(window.scrollY));
@@ -388,12 +409,58 @@ test.describe('in-place navigation: overlapping visits and edge cases', () => {
     });
     await page.reload({ waitUntil: 'domcontentloaded' });
     await expect.poll(pageScrollY).toBe(500);
-    await page.evaluate(() => window.scrollTo(0, 100));
-    await expect.poll(pageScrollY).toBe(100);
+    const y = await wheelUp(page, 400);
     release();
     await page.waitForLoadState('load');
     await page.waitForTimeout(300);
-    expect(await pageScrollY()).toBe(100);
+    expect(await pageScrollY()).toBe(y);
+  });
+
+  const reloadWithPageGrowingAtLoad = async (page) => {
+    const pageScrollY = () => page.evaluate(() => Math.round(window.scrollY));
+    await page.goto('/');
+    await settle(page);
+    const target = await page.evaluate(() => {
+      const max = document.documentElement.scrollHeight - window.innerHeight;
+      document.body.style.paddingBottom = '3000px';
+      return max + 1500;
+    });
+    await page.evaluate((y) => window.scrollTo(0, y), target);
+    await expect.poll(pageScrollY).toBe(target);
+    await page.waitForTimeout(100);
+    await page.addInitScript(() =>
+      window.addEventListener('load', () => (document.body.style.paddingBottom = '3000px'))
+    );
+    let release!: () => void;
+    const released = new Promise<void>((r) => (release = r));
+    await page.route(/^https?:\/\/(?!localhost[:/])/, async (route) => {
+      await released;
+      await route.fallback();
+    });
+    await page.reload({ waitUntil: 'domcontentloaded' });
+    await expect.poll(pageScrollY).toBeGreaterThan(0);
+    expect(await pageScrollY()).toBeLessThan(target);
+    return { target, release, pageScrollY };
+  };
+
+  test('a restore cut short by page height reaches the saved position at load', async ({
+    page,
+  }) => {
+    const { target, release, pageScrollY } = await reloadWithPageGrowingAtLoad(page);
+    release();
+    await page.waitForLoadState('load');
+    await expect.poll(pageScrollY).toBe(target);
+  });
+
+  test('scrolling during a restore cut short by page height keeps the reader position', async ({
+    page,
+  }) => {
+    const { release, pageScrollY } = await reloadWithPageGrowingAtLoad(page);
+    const y = await wheelUp(page, 1000);
+    release();
+    await page.waitForLoadState('load');
+    await page.waitForTimeout(300);
+    expect(await pageScrollY()).toBe(y);
   });
 
   test('reload, and back into a page left by a full load, keep the scroll position', async ({
