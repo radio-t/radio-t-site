@@ -3,7 +3,8 @@
 # Keep the tag in sync with @playwright/test in hugo/package.json.
 FROM mcr.microsoft.com/playwright:v1.65.2-noble
 
-# keep in sync with HUGO_VER in the repo-root Dockerfile and HUGO_VERSION in hugo/netlify.toml
+# keep in sync with HUGO_VER in the repo-root Dockerfile, HUGO_VERSION in hugo/netlify.toml and
+# the radio-t-site Cloudflare Pages project's HUGO_VERSION (dashboard only)
 ARG HUGO_VER=0.171.0
 ARG TARGETARCH
 RUN curl -fsSL "https://github.com/gohugoio/hugo/releases/download/v${HUGO_VER}/hugo_${HUGO_VER}_linux-${TARGETARCH}.tar.gz" \

@@ -8,6 +8,7 @@
   publish = "public"
 
 [build.environment]
-  # keep in sync with HUGO_VER in the repo-root Dockerfile and hugo/e2e/Dockerfile
+  # keep in sync with HUGO_VER in the repo-root Dockerfile, hugo/e2e/Dockerfile and
+  # the radio-t-site Cloudflare Pages project's HUGO_VERSION (dashboard only)
   HUGO_VERSION = "0.171.0"
   # Node comes from .nvmrc
