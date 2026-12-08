@@ -1,5 +1,5 @@
 {
-  "_meta.commit": "ed7746c2",
+  "_meta.commit": "pre-migration webpack build",
   "_meta.date": "2026-12-05",
   "build.assets_s": 4.5,
   "bundle.app-dark.css.brotli": 6542,

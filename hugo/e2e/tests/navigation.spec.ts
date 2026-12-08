@@ -247,10 +247,29 @@ test.describe('in-place navigation: overlapping visits and edge cases', () => {
     await expect(page).toHaveURL(/\/archives\/$/);
     // a theme change empties the navigation cache: Back has to fetch the episode
     await page.evaluate(() => document.dispatchEvent(new CustomEvent('theme:change')));
-    await slowPage(page, episode, 1000);
+    let release!: () => void;
+    const released = new Promise<void>((r) => (release = r));
+    let held!: () => void;
+    const requested = new Promise<void>((r) => (held = r));
+    await page.route(
+      (url) => url.pathname === episode,
+      async (route) => {
+        held();
+        await released;
+        await route.continue();
+      }
+    );
+    const finished = page.waitForEvent(
+      'requestfinished',
+      (req) => new URL(req.url()).pathname === episode
+    );
     await page.goBack({ waitUntil: 'commit' });
+    await requested;
     await page.goForward({ waitUntil: 'commit' });
-    await page.waitForTimeout(1_500); // the episode response arrives meanwhile
+    await expect(page).toHaveURL(/\/archives\/$/);
+    release();
+    await finished;
+    await page.waitForTimeout(500);
     await expect(page).toHaveURL(/\/archives\/$/);
     await expect(page).toHaveTitle(/^Архивы/);
     await expect(page.locator('[data-target="archives.range"]').first()).toBeVisible();
@@ -294,6 +313,154 @@ test.describe('in-place navigation: overlapping visits and edge cases', () => {
     await expect(page).toHaveURL(/podcast-1040\/#remark42__comment-/);
     await expect.poll(() => page.evaluate(() => Math.round(scrollY))).toBe(600);
     expect(await isSameDocument(page)).toBe(true);
+  });
+
+  test('back from a same-page hash link returns to the top when the page was not scrolled', async ({
+    page,
+  }) => {
+    // regression: the entry opened at the top had no saved position, so Back kept the scroll
+    const episode = '/p/2026/11/28/podcast-1040/';
+    const pageScrollY = () => page.evaluate(() => Math.round(window.scrollY));
+    await page.goto(episode);
+    await settle(page);
+    await markDocument(page);
+    await page
+      .locator(`.last-comments-list-item a[href^="${episode}#"]`)
+      .first()
+      .evaluate((a: HTMLElement) => a.click());
+    await expect(page).toHaveURL(/podcast-1040\/#remark42__comment-/);
+    await page.evaluate(() => window.scrollTo(0, 600));
+    await expect.poll(pageScrollY).toBe(600);
+    await page.waitForTimeout(100);
+
+    await page.goBack();
+    await expect(page).toHaveURL(/podcast-1040\/$/);
+    await expect.poll(pageScrollY).toBe(0);
+    expect(await isSameDocument(page)).toBe(true);
+  });
+
+  test('a failed back to an uncached hash entry reloads that page', async ({ page }) => {
+    // regression: assign() to the current fragment url only scrolled, leaving the old page shown
+    const episode = '/p/2026/11/28/podcast-1040/';
+    await page.goto(episode);
+    await settle(page);
+    await page
+      .locator(`.last-comments-list-item a[href^="${episode}#"]`)
+      .first()
+      .evaluate((a: HTMLElement) => a.click());
+    await expect(page).toHaveURL(/podcast-1040\/#remark42__comment-/);
+    await page
+      .locator('#navbar a[href="/archives/"]')
+      .first()
+      .evaluate((a: HTMLElement) => a.click());
+    await expect(page).toHaveURL(/\/archives\/$/);
+    await page.evaluate(() => document.dispatchEvent(new CustomEvent('theme:change')));
+    await markDocument(page);
+    await page.route(
+      (url) => url.pathname === episode,
+      (route) =>
+        route.request().isNavigationRequest()
+          ? route.fallback()
+          : route.fulfill({ status: 500, contentType: 'text/html', body: 'error' })
+    );
+
+    await page.goBack();
+    await expect(page).toHaveURL(/podcast-1040\/#remark42__comment-/);
+    await expect(page).toHaveTitle(/^Радио-Т 1040 — /);
+    await expect(page.locator('.post-podcast')).toBeVisible();
+    expect(await isSameDocument(page)).toBe(false);
+  });
+
+  const wheelUp = async (page, dy: number) => {
+    const pageScrollY = () => page.evaluate(() => Math.round(window.scrollY));
+    const before = await pageScrollY();
+    await page.mouse.move(300, 300);
+    await page.mouse.wheel(0, -dy);
+    await expect.poll(pageScrollY).toBeLessThan(before);
+    let last = -1;
+    await expect
+      .poll(
+        async () => {
+          const y = await pageScrollY();
+          const still = y === last;
+          last = y;
+          return still;
+        },
+        { intervals: [250] }
+      )
+      .toBe(true);
+    return last;
+  };
+
+  test('scrolling before load stops the scroll restore after a reload', async ({ page }) => {
+    // regression: the load-time retry pulled the reader back down after he scrolled up
+    const pageScrollY = () => page.evaluate(() => Math.round(window.scrollY));
+    await page.goto('/');
+    await settle(page);
+    await page.evaluate(() => window.scrollTo(0, 500));
+    await expect.poll(pageScrollY).toBe(500);
+    await page.waitForTimeout(100);
+
+    let release!: () => void;
+    const released = new Promise<void>((r) => (release = r));
+    await page.route(/^https?:\/\/(?!localhost[:/])/, async (route) => {
+      await released;
+      await route.fallback();
+    });
+    await page.reload({ waitUntil: 'domcontentloaded' });
+    await expect.poll(pageScrollY).toBe(500);
+    const y = await wheelUp(page, 400);
+    release();
+    await page.waitForLoadState('load');
+    await page.waitForTimeout(300);
+    expect(await pageScrollY()).toBe(y);
+  });
+
+  const reloadWithPageGrowingAtLoad = async (page) => {
+    const pageScrollY = () => page.evaluate(() => Math.round(window.scrollY));
+    await page.goto('/');
+    await settle(page);
+    const target = await page.evaluate(() => {
+      const max = document.documentElement.scrollHeight - window.innerHeight;
+      document.body.style.paddingBottom = '3000px';
+      return max + 1500;
+    });
+    await page.evaluate((y) => window.scrollTo(0, y), target);
+    await expect.poll(pageScrollY).toBe(target);
+    await page.waitForTimeout(100);
+    await page.addInitScript(() =>
+      window.addEventListener('load', () => (document.body.style.paddingBottom = '3000px'))
+    );
+    let release!: () => void;
+    const released = new Promise<void>((r) => (release = r));
+    await page.route(/^https?:\/\/(?!localhost[:/])/, async (route) => {
+      await released;
+      await route.fallback();
+    });
+    await page.reload({ waitUntil: 'domcontentloaded' });
+    await expect.poll(pageScrollY).toBeGreaterThan(0);
+    expect(await pageScrollY()).toBeLessThan(target);
+    return { target, release, pageScrollY };
+  };
+
+  test('a restore cut short by page height reaches the saved position at load', async ({
+    page,
+  }) => {
+    const { target, release, pageScrollY } = await reloadWithPageGrowingAtLoad(page);
+    release();
+    await page.waitForLoadState('load');
+    await expect.poll(pageScrollY).toBe(target);
+  });
+
+  test('scrolling during a restore cut short by page height keeps the reader position', async ({
+    page,
+  }) => {
+    const { release, pageScrollY } = await reloadWithPageGrowingAtLoad(page);
+    const y = await wheelUp(page, 1000);
+    release();
+    await page.waitForLoadState('load');
+    await page.waitForTimeout(300);
+    expect(await pageScrollY()).toBe(y);
   });
 
   test('reload, and back into a page left by a full load, keep the scroll position', async ({

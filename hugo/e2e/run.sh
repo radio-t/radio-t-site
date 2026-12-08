@@ -23,6 +23,6 @@ exec docker run --rm --init --ipc=host \
       npm ci --no-audit --no-fund
       echo "$sha" > $stamp
     fi
-    npm run build >/dev/null 2>&1 || { echo "asset build failed; run npm run build for details"; exit 1; }
+    build=$(npm run build 2>&1) || { printf "%s\n" "$build"; echo "asset build failed"; exit 1; }
     npx playwright test --config e2e/playwright.config.ts "$@"
   ' sh "$@"

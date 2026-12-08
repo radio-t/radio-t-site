@@ -27,7 +27,7 @@ docker compose run --rm hugo
 
 ### зависимости
 
-- [Node v26](https://nodejs.org/en/download/package-manager) (npm 12)
+- [Node v26](https://nodejs.org/en/download/package-manager)
 - [GoLang](https://go.dev/doc/install)
 - [Hugo v0.171.0](https://gohugo.io/installation/macos/)
 
@@ -51,6 +51,11 @@ npm run dev:nav
 npm run build
 # то же + отчёт о составе бандла в hugo/.analyze/bundle.html
 npm run build:analyze
+
+# линтер (oxlint)
+npm run lint
+# e2e и визуальные регрессионные тесты в Docker, см. hugo/e2e/README.md
+npm run test:e2e
 ```
 
 ### файловая структура

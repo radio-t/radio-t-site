@@ -160,7 +160,8 @@ export default class extends Controller {
   playPodcast(detail) {
     if (this.loadPodcast(detail)) {
       return this.audioTarget.play();
-    } else if (this.setTimeLabel(detail.timeLabel)) {
+    } else if (detail.timeLabel) {
+      this.seekWhenDurationKnown(detail.timeLabel);
       return this.audioTarget.play();
     } else {
       return this.playPause();

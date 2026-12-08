@@ -43,7 +43,7 @@ Failure report: `npx playwright show-report e2e/playwright-report`; traces are i
 - **Network**: `support/stubs.ts` answers remark42, search, images and mp3 (generated silent
   audio, with Range support). Everything else is blocked and reported.
 - **Clock**: starts at `NOW` (Wed 2026-12-02 12:00 UTC). Screenshot tests freeze it.
-  Behaviour tests let it run, because `debounce`/`throttle` stop firing when `Date.now()` is frozen.
+  Behaviour tests let it run, because `throttle` drops repeated calls while `Date.now()` is frozen.
 
 ## Caveat
 

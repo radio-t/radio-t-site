@@ -163,6 +163,32 @@ test('a seek waiting for the duration is dropped when another episode starts', a
   expect((await audioState(page)).time).toBeLessThan(60); // not 1040's 01:14:57
 });
 
+test('a second time label before the duration is known seeks to that label', async ({ page }) => {
+  // regression: a same-episode label click seeked at once, which WebKit clamps to 0 at duration 0
+  await page.evaluate(() => {
+    const desc = Object.getOwnPropertyDescriptor(HTMLMediaElement.prototype, 'duration')!;
+    (window as any).__zeroDuration = true;
+    Object.defineProperty(HTMLMediaElement.prototype, 'duration', {
+      configurable: true,
+      get() {
+        return (window as any).__zeroDuration ? 0 : desc.get!.call(this);
+      },
+    });
+  });
+  const label = (text: string) => page.locator('.post-podcast-content em', { hasText: text });
+  await label('01:14:57').click();
+  await expect.poll(async () => (await audioState(page)).paused).toBe(false);
+  await label('01:19:47').click();
+  await page.waitForTimeout(500);
+  expect((await audioState(page)).time).toBeLessThan(60);
+
+  await page.evaluate(() => ((window as any).__zeroDuration = false));
+  await expect
+    .poll(async () => Math.round((await audioState(page)).time))
+    .toBeGreaterThanOrEqual(4787);
+  expect((await audioState(page)).time).toBeLessThan(4787 + 60);
+});
+
 test('live stream plays at 1x and the episode keeps its own rate', async ({ page }) => {
   await page.clock.setSystemTime(new Date('2026-12-05T21:00:00Z')); // play button only shows on air
   await page.goto(PODCAST);

@@ -136,6 +136,13 @@ async function fetchPage(url) {
   return { url: new URL(res.url || url.href), head: doc.head, body: doc.body };
 }
 
+// on back/forward the address bar already shows url: assigning the current url with a fragment
+// can keep the old document on screen, so reload instead
+function fullLoad(url, action) {
+  if (action === 'restore') window.location.reload();
+  else window.location.assign(url.href);
+}
+
 // action: 'push' (link click), 'replace' (link to the current page), 'restore' (back/forward,
 // with the id of the history entry being restored)
 async function visit(url, action, restoreId) {
@@ -153,7 +160,7 @@ async function visit(url, action, restoreId) {
     } catch (e) {
       if (id !== visitId) return; // superseded: the newer visit decides where we go
       debug('nav', 'fallback to full load', e);
-      window.location.assign(url.href);
+      fullLoad(url, action);
       return;
     } finally {
       if (id === visitId) progress.stop();
@@ -161,7 +168,7 @@ async function visit(url, action, restoreId) {
     if (id !== visitId) return; // a newer visit started meanwhile
     // standalone pages (/1000/, /2025/...) have their own layout, CSS and head scripts
     if (!page.body.querySelector(PERMANENT)) {
-      window.location.assign(url.href);
+      fullLoad(url, action);
       return;
     }
     if (url.hash && !page.url.hash) page.url.hash = url.hash; // fetch() drops the hash
@@ -192,7 +199,11 @@ function onClick(e) {
   if (url.origin !== window.location.origin) return;
   if (/\.(?!html?$)[a-z0-9]+$/i.test(url.pathname)) return; // files: mp3, rss, images...
   const samePage = pageUrl(url) === currentUrl;
-  if (samePage && url.hash) return; // in-page anchor: leave it to the browser
+  if (samePage && url.hash) {
+    // in-page anchor: the browser handles it; an entry never scrolled has no position saved yet
+    scrolls.set(entryId, [window.scrollX, window.scrollY]);
+    return;
+  }
   e.preventDefault();
   visit(url, samePage ? 'replace' : 'push');
 }
@@ -242,13 +253,21 @@ function restoreScrollAfterFullLoad() {
   const position = scrolls.get(entryId);
   if (!position) return;
   window.scrollTo(...position);
+  const restoredId = entryId;
+  // layout shifts can move scrollY without reader input
+  let readerActive = false;
+  const inputs = ['wheel', 'touchmove', 'keydown', 'pointerdown'];
+  const onInput = () => (readerActive = true);
+  inputs.forEach((e) => window.addEventListener(e, onInput, { passive: true }));
   // images and fonts may still grow the page: try again once everything has loaded
   window.addEventListener(
     'load',
-    () => window.scrollY < position[1] && window.scrollTo(...position),
-    {
-      once: true,
-    }
+    () => {
+      inputs.forEach((e) => window.removeEventListener(e, onInput));
+      if (readerActive || entryId !== restoredId || window.scrollY >= position[1]) return;
+      window.scrollTo(...position);
+    },
+    { once: true }
   );
 }
 
