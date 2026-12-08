@@ -1,6 +1,5 @@
-import $script from 'scriptjs';
 import Controller from '../base_controller';
-import { getUnits } from '../utils';
+import { getUnits, loadScript } from '../utils';
 
 export default class extends Controller {
   static targets = ['number'];
@@ -42,7 +41,7 @@ export default class extends Controller {
       });
     });
 
-    $script.get('https://remark42.radio-t.com/web/counter.mjs', () => {});
+    loadScript('https://remark42.radio-t.com/web/counter.mjs');
 
     this.data.set('init', '1');
   }

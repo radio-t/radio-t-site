@@ -1,4 +1,4 @@
-import { throttle } from 'lodash';
+import { throttle } from 'es-toolkit';
 import Controller from '../base_controller';
 import { getLocalStorage } from '../utils';
 

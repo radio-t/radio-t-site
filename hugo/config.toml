@@ -1,4 +1,4 @@
-languageCode = "ru-ru"
+locale = "ru-ru"
 copyright = "Creative Commons - Attribution, Noncommercial, No Derivative Works 3.0 License"
 
 baseurl = "https://radio-t.com"
@@ -20,7 +20,7 @@ publishdir = "public"
 [[module.mounts]]
   source = "data"
   target = "data"
-  excludeFiles = ["rss/**"]
+  files = ["! rss/**"]
 
 [[module.mounts]]
   source = "layouts"
@@ -62,3 +62,6 @@ publishdir = "public"
 
 [security.funcs]
 getenv = ['^HUGO_', '^CI$', '^NODE_ENV$']
+# Hugo 0.16x+ blocks HTML content by default; content/archives.html needs it
+[security]
+  allowContent = ['! ^text/org$']

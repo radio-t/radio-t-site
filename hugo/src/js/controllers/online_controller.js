@@ -1,7 +1,7 @@
-import Visibility from 'visibilityjs';
 import Player from './player_controller';
 import Controller from '../base_controller';
 import { timer } from '../timer';
+import { everyWhileVisible } from '../utils';
 
 // const STREAM_SRC = 'http://rfcmedia.streamguys1.com/MusicPulse.mp3'; // demo
 const STREAM_SRC = 'https://stream.radio-t.com/';
@@ -24,7 +24,7 @@ export default class extends Controller {
 
   disconnect() {
     super.disconnect();
-    Visibility.stop(this.visibilityInterval);
+    this.stopTimer?.();
   }
 
   setupTimer() {
@@ -35,7 +35,7 @@ export default class extends Controller {
     };
 
     tick();
-    this.visibilityInterval = Visibility.every(1000, 60000, tick);
+    this.stopTimer = everyWhileVisible(1000, 60000, tick);
   }
 
   fetchPlayingState() {
@@ -51,6 +51,7 @@ export default class extends Controller {
   play(e) {
     e.preventDefault();
     e.stopPropagation();
+    if (!this.element.classList.contains('is-online')) return; // off air the button is only a logo
 
     this.dispatchEvent(
       this.element,

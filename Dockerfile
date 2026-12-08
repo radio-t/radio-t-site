@@ -1,14 +1,15 @@
-FROM node:22-alpine AS build
+FROM node:26-alpine AS build
 
 WORKDIR /app
+RUN npm install -g npm@12
 COPY hugo/package.json hugo/package-lock.json ./
-RUN npm ci --omit=dev --omit optional
+RUN npm ci --omit=dev
 
 ARG DO_NOT_MINIFY
 
 ENV NODE_ENV=production
 
-COPY ./hugo/webpack.mix.js ./hugo/tsconfig.json ./hugo/.babelrc.js /app/
+COPY ./hugo/vite.config.mjs /app/
 COPY ./hugo/src/ /app/src/
 COPY ./hugo/layouts /app/layouts/
 
@@ -29,7 +30,8 @@ RUN \
     echo "CDT" > /etc/timezone && date && \
     rm -rf /var/cache/apk/*
 
-ENV HUGO_VER=0.160.1
+# keep in sync with hugo/e2e/Dockerfile and HUGO_VERSION in hugo/netlify.toml
+ENV HUGO_VER=0.171.0
 ADD https://github.com/gohugoio/hugo/releases/download/v${HUGO_VER}/hugo_${HUGO_VER}_linux-amd64.tar.gz /tmp/hugo.tar.gz
 RUN \
     cd /tmp && tar -zxf hugo.tar.gz && ls -la && \

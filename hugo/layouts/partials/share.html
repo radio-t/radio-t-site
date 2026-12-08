@@ -4,6 +4,7 @@
     <a
       href="https://twitter.com/intent/tweet?url={{ .Permalink }}&text={{ .Title }}&via={{ .Site.Params.twitter }}"
       class="share__link share__link_twitter"
+      aria-label="Поделиться в Twitter"
       target="_blank"
       rel="noopener noreferrer"
     >
@@ -14,6 +15,7 @@
     <a
       href="https://www.facebook.com/sharer.php?u={{ .Permalink }}"
       class="share__link share__link_facebook"
+      aria-label="Поделиться в Facebook"
       target="_blank"
       rel="noopener noreferrer"
     >
@@ -24,6 +26,7 @@
     <a
       href="https://vk.com/share.php?url={{ .Permalink }}&title={{ .Title }}&description={{ .Site.Params.longDescription }}{{ with .Params.image }}&image={{ . }}{{ end }}"
       class="share__link share__link_vk"
+      aria-label="Поделиться в ВКонтакте"
       target="_blank"
       rel="noopener noreferrer"
     >

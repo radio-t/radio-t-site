@@ -1,8 +1,6 @@
-import { h, render } from 'preact';
-import { format, parseISO } from 'date-fns';
-import locale from 'date-fns/locale/ru';
-import debounce from 'lodash/debounce';
-import Mark from 'mark.js';
+import { h, highlight } from '../dom';
+import { formatDate } from '../dates';
+import { debounce } from 'es-toolkit';
 import Controller from '../base_controller';
 import { fetchJSON } from '../http-get';
 
@@ -21,9 +19,7 @@ const Results = function ({ results }) {
             </div>
           )}
           <h4 className="m-0">{result.title}</h4>
-          <div className="small text-muted">
-            {format(parseISO(result.date), 'dd MMM yyyy', { locale })}
-          </div>
+          <div className="small text-muted">{formatDate(new Date(result.date))}</div>
           <div className="small">{result.show_notes}</div>
         </a>
       ))}
@@ -42,10 +38,9 @@ export default class extends Controller {
 
   initialize() {
     super.initialize();
-    document.addEventListener('turbolinks:before-cache', () => {
+    document.addEventListener('nav:before-cache', () => {
       this.element.classList.remove('search-open');
     });
-    this.Mark = new Mark(this.resultTarget);
   }
 
   closeFromBackdrop(e) {
@@ -67,17 +62,19 @@ export default class extends Controller {
   }
 
   destroy() {
-    render(null, this.resultTarget);
+    this.resultTarget.textContent = ''; // not replaceChildren(): needs Chrome 86 / Firefox 78
   }
 
   makeSearchRequest = debounce(async (query) => {
     if (this.searchQuery !== query) return;
-    const data = await fetchJSON(`https://radio-t.com/site-api/search?q=${encodeURIComponent(query)}`);
+    const data = await fetchJSON(
+      `https://radio-t.com/site-api/search?q=${encodeURIComponent(query)}`
+    );
     if (this.searchQuery !== query) return;
     this.destroy();
     this.scrollTarget.scrollTo(0, 0);
-    render(<Results results={data} />, this.resultTarget);
-    this.Mark.mark(query);
+    this.resultTarget.append(<Results results={data} />);
+    highlight(this.resultTarget, query);
     this.dispatchEvent(
       document,
       new CustomEvent('quicklink', { detail: { el: this.resultTarget } })

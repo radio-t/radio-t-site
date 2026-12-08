@@ -1,18 +1,13 @@
-// TODO: fix babel-loader and use import
-require('./polyfills');
-import './sentry'
+import './sentry';
+import './stimulus';
+import { startNav, onFirstLoad } from './nav';
+import { externalLinksInNewTab } from './utils';
+import { startQuicklink } from './quicklink';
 
-
-if (process.env.NODE_ENV !== 'production') {
-  // Include here for dev, but inline for prod
-  require('./inline');
+// dev runs without in-place navigation unless VITE_NAV=1 (`npm run dev:nav`), so HMR stays simple
+if (import.meta.env.PROD || import.meta.env.VITE_NAV) {
+  startNav();
+  document.addEventListener('nav:load', externalLinksInNewTab);
+  onFirstLoad();
+  startQuicklink();
 }
-
-require('./stimulus');
-
-if (process.env.NODE_ENV === 'production' || process.env.MIX_TURBO) {
-  require('./turbolinks');
-  require('./quicklink');
-}
-
-

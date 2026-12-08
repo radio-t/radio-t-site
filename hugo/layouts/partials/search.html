@@ -1,4 +1,4 @@
-<div data-turbolinks-permanent id="page-search">
+<div data-nav-permanent id="page-search">
   <div
     class="page-search page-search-scroll"
     data-controller="scroll-position"
@@ -13,6 +13,7 @@
             type="text"
             class="page-search-input form-control form-control-lg"
             placeholder="Поиск..."
+            aria-label="Поиск"
             data-action="input->search#search keydown->search#closeOnEscape"
           >
           <button

@@ -27,29 +27,30 @@ docker compose run --rm hugo
 
 ### зависимости
 
-- [Node v22](https://nodejs.org/en/download/package-manager)
+- [Node v26](https://nodejs.org/en/download/package-manager) (npm 12)
 - [GoLang](https://go.dev/doc/install)
-- [Hugo v0.160.1](https://gohugo.io/installation/macos/)
+- [Hugo v0.171.0](https://gohugo.io/installation/macos/)
 
 ### девелопмент
 
 ```bash
-# node 10
 cd hugo
 
 npm install
 
-# разработка на localhost:3000
-# с hugo LiveReload, без turbolinks
+# разработка на localhost:1313 (hugo), ассеты с Vite dev server (localhost:5173, HMR)
+# с hugo LiveReload, без навигации без перезагрузки (src/js/nav.js)
 npm run dev
-# без hugo LiveReload, с turbolinks
-npm run dev:turbo
+# без hugo LiveReload, с навигацией
+npm run dev:nav
 
-# сборка для prod
+# сборка для prod (Vite)
 # результаты сборки:
 # - hugo/static/build/
 # - hugo/data/manifest.json
-npm run production
+npm run build
+# то же + отчёт о составе бандла в hugo/.analyze/bundle.html
+npm run build:analyze
 ```
 
 ### файловая структура

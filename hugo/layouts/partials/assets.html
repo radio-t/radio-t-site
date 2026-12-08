@@ -1,32 +1,32 @@
 {{ if eq (getenv "NODE_ENV") "development" }}
+  {{/* `npm run dev`: assets come from the Vite dev server (HMR) */}}
+  {{ $vite := or (getenv "HUGO_VITE_URL") "http://localhost:5173" }}
   <script>
     window.RADIOT_THEMES = {
-      light: [
-        '/vendor.css',
-        '/app.css',
-      ],
-      dark: [
-        '/vendor-dark.css',
-        '/app-dark.css',
-      ],
+      light: ['{{ $vite }}/src/scss/vendor.scss', '{{ $vite }}/src/scss/app.scss'],
+      dark: ['{{ $vite }}/src/scss/vendor-dark.scss', '{{ $vite }}/src/scss/app-dark.scss'],
     };
+    window.RADIOT_SPRITE_URL = '{{ $vite }}/src/images/icons-sprite.svg';
   </script>
-  <script src="/app.js"></script>
+  <script src="{{ $vite }}/src/js/inline.js"></script>
+  <script type="module" src="{{ $vite }}/@vite/client"></script>
+  <script type="module" src="{{ $vite }}/src/js/app.js"></script>
 {{ else }}
   <script>
     window.RADIOT_THEMES = {
       light: [
-        '/build{{ index .Site.Data.manifest "/vendor.css" | safeJS }}',
-        '/build{{ index .Site.Data.manifest "/app.css" | safeJS }}',
+        '/build{{ index hugo.Data.manifest "/vendor.css" | safeJS }}',
+        '/build{{ index hugo.Data.manifest "/app.css" | safeJS }}',
       ],
       dark: [
-        '/build{{ index .Site.Data.manifest "/vendor-dark.css" | safeJS }}',
-        '/build{{ index .Site.Data.manifest "/app-dark.css" | safeJS }}',
+        '/build{{ index hugo.Data.manifest "/vendor-dark.css" | safeJS }}',
+        '/build{{ index hugo.Data.manifest "/app-dark.css" | safeJS }}',
       ],
     };
   </script>
   <script>{{ readFile "static/build/inline.js" | safeJS }}</script>
-  <script src="/build{{ index .Site.Data.manifest "/manifest.js" }}" defer></script>
-  <script src="/build{{ index .Site.Data.manifest "/vendor.js" }}" defer></script>
-  <script src="/build{{ index .Site.Data.manifest "/app.js" }}" defer></script>
+  {{/* module scripts are deferred like before; listing every chunk app.js imports fetches them in parallel */}}
+  {{ with index hugo.Data.manifest "/runtime.js" }}<script type="module" src="/build{{ . }}"></script>{{ end }}
+  <script type="module" src="/build{{ index hugo.Data.manifest "/vendor.js" }}"></script>
+  <script type="module" src="/build{{ index hugo.Data.manifest "/app.js" }}"></script>
 {{ end }}

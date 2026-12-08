@@ -1,0 +1,65 @@
+{
+  "$schema": "./node_modules/oxlint/configuration_schema.json",
+  "plugins": [
+    "eslint",
+    "react",
+    "typescript"
+  ],
+  "env": {
+    "browser": true,
+    "es2022": true
+  },
+  "settings": {
+    "react": {
+      "version": "17"
+    }
+  },
+  "ignorePatterns": [
+    "node_modules",
+    "public",
+    "static/build",
+    "static/js",
+    "e2e/playwright-report",
+    "e2e/test-results"
+  ],
+  "categories": {
+    "correctness": "error"
+  },
+  "rules": {
+    "no-undef": "error",
+    "no-unused-vars": [
+      "error",
+      {
+        "caughtErrors": "none"
+      }
+    ],
+    "one-var": [
+      "error",
+      "never"
+    ],
+    "prefer-template": "error",
+    "no-use-before-define": "error",
+    "react/jsx-key": "error",
+    "react/jsx-no-undef": "error",
+    "react/no-unknown-property": "error",
+    "react/no-children-prop": "error",
+    "react/no-danger-with-children": "error",
+    "react/jsx-no-duplicate-props": "error",
+    "react/jsx-no-target-blank": "error"
+  },
+  "overrides": [
+    {
+      "files": [
+        "*.js",
+        "*.mjs",
+        "e2e/**"
+      ],
+      "env": {
+        "node": true
+      }
+    }
+  ],
+  "globals": {
+    "__ENABLE_SENTRY__": "readonly"
+  }
+}

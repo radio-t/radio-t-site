@@ -1,4 +1,4 @@
-import { debounce, capitalize, throttle } from 'lodash';
+import { debounce, capitalize, throttle } from 'es-toolkit';
 
 import { Events } from '../events';
 import Controller from '../base_controller';
@@ -80,6 +80,12 @@ export default class extends Controller {
     });
 
     this.audioTarget.addEventListener('timeupdate', throttle(this.onTimeupdate.bind(this), 500));
+
+    // WebKit may report duration 0 at loadedmetadata and fill in the real one later without
+    // another durationchange: refresh it whenever playback state moves on (and on timeupdate)
+    ['loadedmetadata', 'canplay', 'playing', 'seeked'].forEach((event) =>
+      this.audioTarget.addEventListener(event, () => this.refreshDuration())
+    );
 
     const updateLoadingState = debounce((isLoading) => {
       this.element.classList.toggle('player-loading', isLoading);
@@ -164,6 +170,7 @@ export default class extends Controller {
   loadPodcast(detail) {
     this.detail = detail;
     if (this.audioTarget.src !== detail.src) {
+      this.cancelPendingSeek();
       this.resetUI();
       this.element.classList.remove('d-none');
       this.audioTarget.src = detail.src;
@@ -191,7 +198,9 @@ export default class extends Controller {
         this.audioTarget.playbackRate = 1;
         this.rateTarget.textContent = 1;
       }
-      this.once(this.audioTarget, 'canplay', () => this.setTimeLabel(detail.timeLabel));
+      this.once(this.audioTarget, 'canplay', () => {
+        if (this.detail === detail) this.seekWhenDurationKnown(detail.timeLabel); // not superseded
+      });
       return true;
     }
     return false;
@@ -203,6 +212,27 @@ export default class extends Controller {
     this.durationTarget.textContent = '--:--:--';
   }
 
+  // seeking while duration is still 0 (WebKit, see addEventListeners) would clamp to 0
+  seekWhenDurationKnown(timeLabel) {
+    const audio = this.audioTarget;
+    this.cancelPendingSeek();
+    if (audio.duration > 0 || !timeLabel) return this.setTimeLabel(timeLabel);
+    const events = ['durationchange', 'playing', 'timeupdate'];
+    const retry = () => {
+      if (!(audio.duration > 0)) return;
+      this.cancelPendingSeek();
+      this.setTimeLabel(timeLabel);
+    };
+    events.forEach((e) => audio.addEventListener(e, retry));
+    this.pendingSeek = () => events.forEach((e) => audio.removeEventListener(e, retry));
+  }
+
+  // a new episode, close or a newer seek drops the waiting one
+  cancelPendingSeek() {
+    if (this.pendingSeek) this.pendingSeek();
+    this.pendingSeek = null;
+  }
+
   setTimeLabel(timeLabel) {
     if (timeLabel) {
       this.updateCurrentTime(parseTime(timeLabel));
@@ -211,7 +241,10 @@ export default class extends Controller {
   }
 
   updateCurrentTime(time, onlyUI = false) {
-    if (!onlyUI) this.audioTarget.currentTime = time;
+    if (!onlyUI) {
+      this.cancelPendingSeek();
+      this.audioTarget.currentTime = time;
+    }
     this.seekTarget.value = time;
     this.currentTimeTarget.textContent = composeTime(time);
   }
@@ -270,13 +303,19 @@ export default class extends Controller {
 
   close() {
     window.localStorage.removeItem('player');
+    this.cancelPendingSeek();
     this.element.classList.add('d-none');
     this.audioTarget.src = '';
     this.updateState({ src: null, paused: null });
     this.detail = {};
   }
 
+  refreshDuration() {
+    if (String(this.seekTarget.max) !== String(this.audioTarget.duration)) this.onDurationchange();
+  }
+
   onTimeupdate() {
+    this.refreshDuration();
     if (this.isSeeking) return;
     this.seekTarget.value = this.audioTarget.currentTime;
     this.currentTimeTarget.textContent = composeTime(this.audioTarget.currentTime);
@@ -297,6 +336,8 @@ export default class extends Controller {
   }
 
   onDurationchange() {
+    // live stream: Infinity, keep the '--:--:--' placeholder
+    if (!Number.isFinite(this.audioTarget.duration)) return;
     this.seekTarget.max = this.audioTarget.duration;
     this.durationTarget.textContent = composeTime(this.audioTarget.duration);
   }

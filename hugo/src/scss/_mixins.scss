@@ -40,7 +40,9 @@
 
   &:focus,
   &.focus {
-    box-shadow: 0 0 0 1px $color, 0 0 0 $btn-focus-width rgba($color, 0.33);
+    box-shadow:
+      0 0 0 1px $color,
+      0 0 0 $btn-focus-width rgba($color, 0.33);
     transition-duration: 50ms;
   }
 
@@ -59,7 +61,9 @@
     transition-duration: 50ms;
 
     &:focus {
-      box-shadow: 0 0 0 1px $color, 0 0 0 $btn-focus-width rgba($color, 0.33);
+      box-shadow:
+        0 0 0 1px $color,
+        0 0 0 $btn-focus-width rgba($color, 0.33);
     }
   }
 }

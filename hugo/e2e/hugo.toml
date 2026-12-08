@@ -1,0 +1,18 @@
+# Overlay for e2e: serve a frozen content subset so home/archives/pagination
+# don't change every week. Must come LAST in --config (right-most wins).
+[[module.mounts]]
+  source = "e2e/fixtures/content"
+  target = "content"
+
+[[module.mounts]]
+  source = "data"
+  target = "data"
+  files = ["! rss/**"]
+
+[[module.mounts]]
+  source = "layouts"
+  target = "layouts"
+
+[[module.mounts]]
+  source = "static"
+  target = "static"
