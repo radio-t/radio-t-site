@@ -58,7 +58,6 @@ function hugoAssets() {
   };
 }
 
-// Same rules as the old purgecss-webpack-plugin setup.
 const purge = purgecss({
   content: ['layouts/**/*.html', 'src/**/*.{js,ts,jsx,tsx}'],
   safelist: {

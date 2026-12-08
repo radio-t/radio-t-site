@@ -1,7 +1,6 @@
 FROM node:26-alpine AS build
 
 WORKDIR /app
-RUN npm install -g npm@12
 COPY hugo/package.json hugo/package-lock.json ./
 RUN npm ci --omit=dev
 

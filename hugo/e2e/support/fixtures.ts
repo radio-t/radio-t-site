@@ -5,7 +5,7 @@ type Theme = 'light' | 'dark';
 
 export const test = base.extend<{ theme: Theme; frozenClock: boolean; guard: void }>({
   theme: ['light', { option: true }],
-  // true: Date.now() never moves (stable screenshots), but lodash debounce/throttle
+  // true: Date.now() never moves (stable screenshots), but debounce/throttle
   // stop firing. false: time starts at NOW and flows normally.
   frozenClock: [false, { option: true }],
 

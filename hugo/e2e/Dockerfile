@@ -15,7 +15,6 @@ ARG NODE_VER=26.14.0
 RUN arch=$([ "$TARGETARCH" = amd64 ] && echo x64 || echo "$TARGETARCH") \
  && curl -fsSL "https://nodejs.org/dist/v${NODE_VER}/node-v${NODE_VER}-linux-${arch}.tar.gz" \
     | tar -xz -C /usr/local --strip-components=1 \
- && npm install -g npm@12 \
  && node -v && npm -v
 
 WORKDIR /work
