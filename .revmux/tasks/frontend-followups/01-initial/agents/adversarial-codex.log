@@ -1,0 +1,26 @@
+{
+  "findings": [
+    {
+      "file": "hugo/src/js/nav.js",
+      "line": 263,
+      "end_line": 264,
+      "severity": "minor",
+      "confidence": 80,
+      "title": "The load retry treats a viewport offset change as reader input",
+      "body": "A reload can initially clamp a saved scroll position while the page is still short. If a late image above the viewport moves it through browser scroll anchoring and the saved position becomes reachable by load, the changed offset suppresses the retry even though the reader did nothing. The base revision retried whenever the viewport was still above the saved position. The same equality check also leaves a pre-existing case open where a reader scrolls away and then returns to the clamped offset before load and still gets pulled down.",
+      "fix": "Track reader scroll activity during the retry window and compare the current offset with the saved position at load.",
+      "lenses": ["adversarial"]
+    },
+    {
+      "file": "hugo/e2e/support/fixtures.ts",
+      "line": 8,
+      "end_line": 9,
+      "severity": "minor",
+      "confidence": 95,
+      "title": "The fixture comment says a fixed clock stops debounce and throttle",
+      "body": "Playwright's setFixedTime keeps timers running. The pinned es-toolkit debounce uses those timers, and throttle can still invoke its callback through debounce. The edited comment retains the pre-existing false claim, which is also repeated in hugo/e2e/README.md.",
+      "fix": "Describe the fixed wall time and running timers in the fixture and README.",
+      "lenses": ["adversarial"]
+    }
+  ]
+}

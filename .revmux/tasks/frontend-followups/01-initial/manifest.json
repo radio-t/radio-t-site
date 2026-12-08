@@ -1,0 +1,215 @@
+{
+  "task": "frontend-followups",
+  "run": "01-initial",
+  "profile": "comprehensive",
+  "scope_path": "/Users/umputun/dev.umputun/radio-t.com/radio-t-site/.claude/worktrees/frontend-followups/.revmux/tasks/frontend-followups/01-initial/input/scope.md",
+  "started_at": "2026-12-07T18:16:21.463521-06:00",
+  "finished_at": "2026-12-07T18:27:39.657793-06:00",
+  "duration_ms": 678196,
+  "tokens": 7598744,
+  "agents": [
+    {
+      "name": "bugs+impl",
+      "lenses": [
+        "bugs",
+        "impl"
+      ],
+      "executor": "claude",
+      "requested_model": "opus",
+      "actual_model": "claude-opus-5-5",
+      "effort": "xhigh",
+      "tokens": 2219579,
+      "raised": 2,
+      "degraded": false
+    },
+    {
+      "name": "arch+quality",
+      "lenses": [
+        "architecture",
+        "quality"
+      ],
+      "executor": "claude",
+      "requested_model": "opus",
+      "actual_model": "claude-opus-5-5",
+      "effort": "xhigh",
+      "tokens": 2296571,
+      "raised": 2,
+      "degraded": false
+    },
+    {
+      "name": "docs+tests",
+      "lenses": [
+        "docs",
+        "tests",
+        "comments"
+      ],
+      "executor": "claude",
+      "requested_model": "opus",
+      "actual_model": "claude-opus-5-5",
+      "effort": "xhigh",
+      "tokens": 1729459,
+      "raised": 3,
+      "degraded": false
+    },
+    {
+      "name": "adversarial-codex",
+      "lenses": [
+        "adversarial"
+      ],
+      "executor": "codex",
+      "requested_model": "gpt-6.2-sol",
+      "actual_model": "gpt-6.2-sol",
+      "effort": "xhigh",
+      "tokens": 144177,
+      "raised": 2,
+      "degraded": false
+    }
+  ],
+  "degraded": null,
+  "prompts": [
+    {
+      "path": "lenses/adversarial.md",
+      "layer": "embedded",
+      "hash": "dbc0a6abb0f277a7dda175dad1804078ec9b89a2e26e08b56a8a8a6d276d9cf2"
+    },
+    {
+      "path": "lenses/antithesis.md",
+      "layer": "embedded",
+      "hash": "64151290167e5e5116715c208b25be7b07bf62b4da4fe6cdb945fe22dc98ef5d"
+    },
+    {
+      "path": "lenses/architecture.md",
+      "layer": "embedded",
+      "hash": "e3b308e47cded0def7310512d991200a53434b5ce1d1df7cb8a9d187ee977e75"
+    },
+    {
+      "path": "lenses/bugs.md",
+      "layer": "embedded",
+      "hash": "2fc1331fd2b211b906063ce16764f9b74e02d7aec15c19f013de365c0ad50d9b"
+    },
+    {
+      "path": "lenses/comments.md",
+      "layer": "embedded",
+      "hash": "2d911abaafbb5ae6ba3e2f80632044ace55f21ca262447d059222cbd367a75a6"
+    },
+    {
+      "path": "lenses/cost.md",
+      "layer": "embedded",
+      "hash": "cf3c0f0574fcde2541a86ace080b61b3007ff273ff864a78e1454b57e93224d0"
+    },
+    {
+      "path": "lenses/docs.md",
+      "layer": "embedded",
+      "hash": "90f26d0fc4a41ba833bf35e2ba74704ed34e90c7c7caf1c9693e1aef67505014"
+    },
+    {
+      "path": "lenses/grounding.md",
+      "layer": "embedded",
+      "hash": "027a8941b299097c34540a75408175a9058267303729ac725af808a0acd53a7d"
+    },
+    {
+      "path": "lenses/impl.md",
+      "layer": "embedded",
+      "hash": "64259eb9542395c2a71840a8828eab2bff3ed6e04dbb1188a8074da40e199a39"
+    },
+    {
+      "path": "lenses/precedent.md",
+      "layer": "embedded",
+      "hash": "27492ce3f4f544603f279aad57ad261be8d727ffdde6ade42aa49cbbaf575963"
+    },
+    {
+      "path": "lenses/quality.md",
+      "layer": "embedded",
+      "hash": "84f1473e85ce1294950d6260ea7d36277cd87dfe741a8136db88816782d964cd"
+    },
+    {
+      "path": "lenses/tests.md",
+      "layer": "embedded",
+      "hash": "c06f3330d081fdcfbd46d1bad7c12f39d0ef2c5c041d9897d8088fd4a8e42a89"
+    },
+    {
+      "path": "lenses/thesis.md",
+      "layer": "embedded",
+      "hash": "857da77a646ea25123fd7df93f23a6c083939f20ba239039850f71e862284c29"
+    },
+    {
+      "path": "prompts/profiles/claude-only.md",
+      "layer": "embedded",
+      "hash": "a39ee4decce4c583a857095d456f15fac63490a7924722e11f673eab1ac0f172"
+    },
+    {
+      "path": "prompts/profiles/codex-only.md",
+      "layer": "embedded",
+      "hash": "580c2a59cb47dda4e695fd6bc0b17d975380969a44ab9b34e3008d6c079c95ad"
+    },
+    {
+      "path": "prompts/profiles/comprehensive-plus.md",
+      "layer": "embedded",
+      "hash": "b5d4985178e35161b81a3c8a7cc341e42db36d7d230f36578a5b75132db3f053"
+    },
+    {
+      "path": "prompts/profiles/comprehensive.md",
+      "layer": "user",
+      "source": "/Users/umputun/.config/revmux/prompts/profiles/comprehensive.md",
+      "hash": "34b09b79c8527405c7c0c999c722375c9223bfbe1b5bb477db5b454936fa1984"
+    },
+    {
+      "path": "prompts/profiles/expert.md",
+      "layer": "embedded",
+      "hash": "c96fbdd1e99762da39c171140df7f3e35580cb4b954dcb24720b9713b518626c"
+    },
+    {
+      "path": "prompts/profiles/final.md",
+      "layer": "embedded",
+      "hash": "aacb1f308017d4220314845ae1cbbfcf582b19fa390e05cfae5eef5934158384"
+    },
+    {
+      "path": "prompts/profiles/focused.md",
+      "layer": "embedded",
+      "hash": "c6467f498a0b3b812754e15372aefa853436daa3f754eb7243e231787ceaaef8"
+    },
+    {
+      "path": "prompts/profiles/grill-me.md",
+      "layer": "embedded",
+      "hash": "bda4b9f5903ee1db11c6c03b77499d46954b751e79f02c04a02b96fafec71a59"
+    },
+    {
+      "path": "prompts/profiles/triage.md",
+      "layer": "embedded",
+      "hash": "682486171ac5d5cb09af6d212b01e408acc04bebd3355cfa88b074d89e22a452"
+    },
+    {
+      "path": "prompts/synthesis.md",
+      "layer": "embedded",
+      "hash": "9a985a765917598b5efedb20856e0c932f3d003440ae260e2d921b7ff67e55f0"
+    },
+    {
+      "path": "prompts/verify.md",
+      "layer": "embedded",
+      "hash": "7d16eaa5c8e3733a7521fe49ef8eb670a6b7f8e3ea17415207981c7ad49f6c0e"
+    }
+  ],
+  "stages": [
+    {
+      "name": "find",
+      "duration_ms": 413607,
+      "tokens": 6389786
+    },
+    {
+      "name": "synthesis",
+      "duration_ms": 22960,
+      "tokens": 37947,
+      "executor": "claude",
+      "model": "opus",
+      "effort": "xhigh"
+    },
+    {
+      "name": "verify",
+      "duration_ms": 241625,
+      "tokens": 1171011,
+      "executor": "claude",
+      "model": "opus",
+      "effort": "xhigh"
+    }
+  ]
+}

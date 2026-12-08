@@ -1,0 +1,167 @@
+{
+  "scope": {
+    "task": "",
+    "run": "",
+    "scope_path": ""
+  },
+  "sources": {
+    "expected": 4,
+    "reported": 4,
+    "degraded": [],
+    "agents": [
+      {
+        "name": "bugs+impl",
+        "lenses": [
+          "bugs",
+          "impl"
+        ],
+        "executor": "claude",
+        "requested_model": "opus",
+        "actual_model": "claude-opus-5-5",
+        "effort": "xhigh",
+        "tokens": 2219579,
+        "raised": 2,
+        "degraded": false
+      },
+      {
+        "name": "arch+quality",
+        "lenses": [
+          "architecture",
+          "quality"
+        ],
+        "executor": "claude",
+        "requested_model": "opus",
+        "actual_model": "claude-opus-5-5",
+        "effort": "xhigh",
+        "tokens": 2296571,
+        "raised": 2,
+        "degraded": false
+      },
+      {
+        "name": "docs+tests",
+        "lenses": [
+          "docs",
+          "tests",
+          "comments"
+        ],
+        "executor": "claude",
+        "requested_model": "opus",
+        "actual_model": "claude-opus-5-5",
+        "effort": "xhigh",
+        "tokens": 1729459,
+        "raised": 3,
+        "degraded": false
+      },
+      {
+        "name": "adversarial-codex",
+        "lenses": [
+          "adversarial"
+        ],
+        "executor": "codex",
+        "requested_model": "gpt-6.2-sol",
+        "actual_model": "gpt-6.2-sol",
+        "effort": "xhigh",
+        "tokens": 144177,
+        "raised": 2,
+        "degraded": false
+      }
+    ]
+  },
+  "findings": [
+    {
+      "id": "bugs+impl-1",
+      "file": "hugo/src/js/nav.js",
+      "line": 263,
+      "end_line": 264,
+      "severity": "minor",
+      "confidence": 99,
+      "title": "Load-time retry guard counts scroll changes the browser makes as reader scrolling",
+      "body": "The new guard `untouched = entryId === restoredId \u0026\u0026 window.scrollY === landed` treats an exact scrollY match as proof that the reader did not scroll. But scrollY also moves with no input. Chrome and Firefox turn CSS scroll anchoring on by default and shift scrollY when content above the anchor grows or shrinks. The site sets no `overflow-anchor`. The offset is also clamped when a page that is scrolled to its max gets shorter. Both happen in exactly the case the retry exists for: the saved position is deeper than the page height available when startNav runs, so `landed \u003c position[1]`, and 'images and fonts may still grow the page'.\n\nCase 1, page shrinks: startNav runs synchronously during module evaluation, and Stimulus connects controllers afterwards. podcast-content's connect() runs `removeFirstImage()` and `timeLabels()`, which change heights above the viewport, and remark42 mounts later. On an episode page with a cached cover, saved inside the comments, the restore clamps to landed = max. The cover is then removed and scrollY drops below landed.\n\nCase 2, page grows: post covers are `.text-content p img` with no width/height (`display:block` below the md breakpoint). On a mobile reload, the cover loads above the anchor and Chrome adds its height to scrollY.\n\nIn both cases `untouched` is false at `load`, so the retry is skipped and the reader stays short of the saved position. The old `scrollY \u003c position[1]` check would have re-scrolled.\n\nThe same equality check also leaves a case open: a reader who scrolls away and then comes back to exactly the clamped offset before load still gets pulled down.\n\nNo e2e test covers a clamped restore with a layout shift. None of the reviewers reproduced this in a browser.",
+      "fix": "Detect reader intent from input, not from scrollY equality. Between the restore and `load`, set a flag from passive `wheel`/`touchmove`/`keydown`/`pointerdown` listeners (removed on load). At load, retry when `!flag \u0026\u0026 entryId === restoredId \u0026\u0026 window.scrollY \u003c position[1]`.",
+      "sources": [
+        "bugs+impl",
+        "arch+quality",
+        "docs+tests",
+        "adversarial-codex"
+      ],
+      "lenses": [
+        "bugs",
+        "impl",
+        "quality",
+        "comments",
+        "adversarial"
+      ],
+      "verdict": "",
+      "reason": ""
+    },
+    {
+      "id": "bugs+impl-2",
+      "file": "hugo/e2e/support/fixtures.ts",
+      "line": 8,
+      "end_line": 9,
+      "severity": "minor",
+      "confidence": 99,
+      "title": "Edited frozenClock comment says debounce/throttle stop firing, which is false for es-toolkit",
+      "body": "The change edited the comment from 'lodash debounce/throttle stop firing' to 'debounce/throttle stop firing'. frozenClock uses `page.clock.setFixedTime(NOW)` (line 30). That call freezes Date.now/new Date but keeps timers running. The old wording was right for lodash, whose debounce is gated on Date.now.\n\nThe site now imports debounce/throttle from es-toolkit 1.53.2 (player_controller.js:1). es-toolkit's debounce uses only setTimeout/clearTimeout, so with `frozenClock: true` (visual.spec.ts:53, metrics.spec.ts:26) debounced handlers still fire: the player loading-state debounce, `seekLater`, and search. es-toolkit's throttle compares `Date.now() - pendingAt \u003e= throttleMs`. It fires the leading call, stays silent while calls keep arriving, and can still fire through debounce once calls stop.\n\nAnyone picking or debugging frozenClock from this comment gets the wrong idea of what breaks. The same claim is repeated in hugo/e2e/README.md. Comment only, no runtime effect.",
+      "fix": "Reword to: `// true: Date.now() never moves (stable screenshots); timers still run, so debounce fires, but throttle (es-toolkit compares Date.now()) stays silent while calls keep coming. false: time starts at NOW and flows normally.` Make the same correction in hugo/e2e/README.md.",
+      "sources": [
+        "bugs+impl",
+        "arch+quality",
+        "docs+tests",
+        "adversarial-codex"
+      ],
+      "lenses": [
+        "impl",
+        "quality",
+        "comments",
+        "adversarial"
+      ],
+      "verdict": "",
+      "reason": ""
+    },
+    {
+      "id": "docs+tests-1",
+      "file": "hugo/e2e/tests/navigation.spec.ts",
+      "line": 374,
+      "end_line": 397,
+      "severity": "minor",
+      "confidence": 80,
+      "title": "Reload-scroll test never reaches the retry branch, so the new `untouched` guard is untested",
+      "body": "The test saves position [0,500] and reloads '/'. startNav runs from a module script after parsing, and the page is already tall enough: the test polls scrollY to 500 while `load` is still held. So `landed === 500 === position[1]`. At nav.js:264, `if (untouched \u0026\u0026 landed \u003c position[1])` is false because `landed \u003c position[1]` is false, and the body never runs whatever `untouched` is.\n\nChanging that line to `if (landed \u003c position[1]) window.scrollTo(...position)` drops both halves of `untouched` (scrollY===landed and entryId===restoredId), and this test stays green. The guard only matters when the page is too short at restore (`landed \u003c position[1]`) and the reader scrolls or navigates in place before `load`.\n\nNo test reaches the retry at all, in either its suppression case or its success case. The existing 'reload ... keep the scroll position' test waits for `load` through settle(), so the first restore alone satisfies it.",
+      "fix": "Add a case where the page is still short at restore: hold the episode's show-notes image requests, or seed `nav-scrolls` in sessionStorage with a Y beyond the pre-load page height, so landed \u003c position. Scroll up before releasing and assert the position stays put. Add the matching case without the scroll and assert the retry still reaches the saved position.",
+      "sources": [
+        "docs+tests"
+      ],
+      "lenses": [
+        "tests"
+      ],
+      "verdict": "",
+      "reason": ""
+    }
+  ],
+  "open_questions": [],
+  "pre_existing": [],
+  "immaterial": [],
+  "rejected": [],
+  "stats": {
+    "started_at": "0001-01-01T00:00:00Z",
+    "finished_at": "0001-01-01T00:00:00Z",
+    "duration_ms": 0,
+    "tokens": 6427733,
+    "stages": [
+      {
+        "name": "find",
+        "duration_ms": 413607,
+        "tokens": 6389786
+      },
+      {
+        "name": "synthesis",
+        "duration_ms": 22960,
+        "tokens": 37947,
+        "executor": "claude",
+        "model": "opus",
+        "effort": "xhigh"
+      }
+    ]
+  }
+}
