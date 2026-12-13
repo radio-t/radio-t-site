@@ -1,5 +1,5 @@
 import { test, expect, settle } from '../support/fixtures';
-import { NOW } from '../support/stubs';
+import { LAST_COMMENTS, NOW } from '../support/stubs';
 
 const linkMedia = (page, theme: string) =>
   page
@@ -431,6 +431,25 @@ test('the site works with remark42 unreachable', async ({ page }) => {
   await page.waitForLoadState('load');
   await page.locator('[data-controller="theme"]').click();
   await expect.poll(() => page.evaluate(() => (window as any).remark_config.theme)).toBe('dark');
+});
+
+test('sidebar cuts a snippet by code point without Intl.Segmenter (Chrome < 87, Firefox < 125)', async ({
+  page,
+  context,
+}) => {
+  await context.addInitScript(() => {
+    delete (Intl as any).Segmenter;
+  });
+  const comment = {
+    ...LAST_COMMENTS[0],
+    text: `<p>${'ж'.repeat(119)}😀 конец</p>`,
+  };
+  await page.route('https://remark42.radio-t.com/api/v1/last/**', (route) =>
+    route.fulfill({ json: [comment] })
+  );
+  await page.goto('/');
+  await settle(page);
+  await expect(page.locator('.last-comments-text a')).toHaveText(`${'ж'.repeat(119)}😀…`);
 });
 
 test('external links open in a new tab', async ({ page }) => {
