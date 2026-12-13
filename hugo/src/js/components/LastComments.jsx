@@ -22,7 +22,7 @@ function Comment({ comment }) {
             <img
               className="last-comments-avatar-image"
               src={comment.user.picture}
-              alt={comment.user.name}
+              alt=""
               loading="lazy"
               width={28}
               height={28}
@@ -50,7 +50,9 @@ function Comment({ comment }) {
 export default function renderLastComments(el) {
   const update = async () => {
     try {
-      const data = await fetchJSON('https://remark42.radio-t.com/api/v1/last/30?site=radiot');
+      const data = await fetchJSON('https://remark42.radio-t.com/api/v1/last/30?site=radiot', {
+        fresh: true,
+      });
       el.textContent = ''; // not replaceChildren(): needs Chrome 86 / Firefox 78
       el.append(
         <div className="last-comments-list">

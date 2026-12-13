@@ -165,6 +165,46 @@ test.describe('comments', () => {
     );
   });
 
+  test('sidebar shows comment text as written, a picture-only comment as a placeholder', async ({
+    page,
+  }) => {
+    const picture = 'https://remark42.radio-t.com/api/v1/picture/github_1/abc';
+    const texts = [
+      `<p><img src="${picture}" alt="image.png" loading="lazy"/></p>\n`,
+      `<p>до <img src="${picture}" alt="x"/> после, <a href="https://example.com/" rel="nofollow">ссылка</a></p>\n`,
+      '<p>первый абзац</p>\n\n<p>второй<br/>\nстрока</p>\n',
+      `<p>${'ж'.repeat(119)}😀 конец</p>\n`,
+      `<p>${'ж'.repeat(119)}🇺🇦👍🏽 конец</p>\n`,
+    ];
+    const comments = texts.map((text, i) => ({
+      id: `t${i}`,
+      title: 'Темы для 1041',
+      text,
+      time: NOW.toISOString(),
+      locator: { site: 'radiot', url: 'https://radio-t.com/p/2026/12/01/prep-1041/' },
+      user: { name: `user${i}`, picture: '' },
+    }));
+    await page.route('https://remark42.radio-t.com/api/v1/last/**', (route) =>
+      route.fulfill({ json: comments })
+    );
+    const pictureRequests: string[] = [];
+    page.on('request', (req) => req.url().startsWith(picture) && pictureRequests.push(req.url()));
+    await page.goto('/');
+    await settle(page);
+
+    const snippets = page.locator('.last-comments-text a');
+    await expect(snippets).toHaveCount(5);
+    const shown = await snippets.evaluateAll((links) => links.map((a) => a.textContent));
+    expect(shown).toEqual([
+      '[картинка]',
+      'до после, ссылка',
+      'первый абзац второй строка',
+      `${'ж'.repeat(119)}😀…`,
+      `${'ж'.repeat(119)}🇺🇦…`,
+    ]);
+    expect(pictureRequests, 'the sidebar loads no comment pictures').toEqual([]);
+  });
+
   test('avatars load for posts scrolled into view', async ({ page }) => {
     await page.goto('/');
     await settle(page);
