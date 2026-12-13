@@ -89,8 +89,9 @@ func TestRSSGenerator_getMp3Size(t *testing.T) {
 		}
 		if r.URL.Path == "/dropped.mp3" && r.Method == "GET" {
 			conn, _, err := w.(http.Hijacker).Hijack()
-			require.NoError(t, err)
-			_ = conn.Close()
+			if assert.NoError(t, err) {
+				_ = conn.Close()
+			}
 			return
 		}
 		w.WriteHeader(http.StatusNotFound)

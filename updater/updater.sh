@@ -4,8 +4,8 @@
 cd /srv/site.hugo || exit 1
 
 git fetch;
-LOCAL=$(git rev-parse HEAD);
-REMOTE=$(git rev-parse '@{u}');
+LOCAL=$(git rev-parse HEAD) || exit 1
+REMOTE=$(git rev-parse '@{u}') || exit 1
 
 if [ "$LOCAL" != "$REMOTE" ]; then
     sleep 5
