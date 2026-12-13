@@ -30,7 +30,15 @@ export default class extends Controller {
     super.connect();
     onceVisible(this.element, async () => {
       this.element.classList.add('loaded');
-      const data = await this.getComments();
+      let data;
+      try {
+        data = await this.getComments();
+      } catch (e) {
+        // remark42 unreachable: no avatars, and the next visit to the page tries again
+        this.element.classList.remove('loaded');
+        this.element.removeAttribute('data-loaded');
+        return;
+      }
       const pictures = [
         ...new Set((data?.comments ?? []).map((c) => c?.user?.picture).filter(Boolean)),
       ].reverse();

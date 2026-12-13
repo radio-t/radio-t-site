@@ -8,8 +8,10 @@ export default class extends Controller {
     super.initialize();
     window.remark_config.url = `https://radio-t.com${location.pathname}`;
     window.remark_config.theme = this.theme;
-    if (window.REMARK42) {
-      window.REMARK42.destroy();
+    // on the first page the embed script mounts the widget itself once it loads; after an in-place
+    // navigation it is already loaded and the widget is mounted again for the new page
+    if (window.REMARK42?.createInstance) {
+      window.REMARK42.destroy?.();
       window.REMARK42.createInstance(window.remark_config);
     }
     this.changeTheme = this.changeTheme.bind(this);
@@ -25,8 +27,10 @@ export default class extends Controller {
     document.removeEventListener('theme:change', this.changeTheme);
   }
 
+  // the embed script may still be loading, or may have failed to: the theme in remark_config is
+  // what it mounts with
   changeTheme() {
     window.remark_config.theme = this.theme;
-    window.REMARK42.changeTheme(this.theme);
+    window.REMARK42?.changeTheme?.(this.theme);
   }
 }
