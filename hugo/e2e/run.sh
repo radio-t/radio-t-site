@@ -9,6 +9,7 @@ IMAGE=radio-t-site-e2e
 docker build -q -t "$IMAGE" "$HUGO_DIR/e2e" >/dev/null
 
 # node_modules lives in a docker volume: host (macOS) modules can't run on Linux
+# shellcheck disable=SC2046 # unquoted on purpose: no argument at all when stdout is not a terminal
 exec docker run --rm --init --ipc=host \
   $([ -t 1 ] && echo -t) \
   -e GIT_COMMIT="$(git -C "$HUGO_DIR" rev-parse --short HEAD 2>/dev/null)" \
