@@ -124,7 +124,7 @@ func (g *RSSGenerator) Save(feedCfg FeedConfig, data FeedData) error {
 	if err != nil {
 		return fmt.Errorf("error creating file: %v", err)
 	}
-	defer file.Close()
+	defer func() { _ = file.Close() }()
 	if err := tmpl.Execute(file, data); err != nil {
 		return fmt.Errorf("error executing template: %v", err)
 	}
@@ -233,7 +233,7 @@ func (g *RSSGenerator) getMp3Size(mp3File string) (int, error) {
 	if err != nil {
 		return 0, fmt.Errorf("error getting response for %s: %v", req.URL, err)
 	}
-	defer resp.Body.Close()
+	defer func() { _ = resp.Body.Close() }()
 	if resp.StatusCode == http.StatusOK {
 		// check if Content-Length header is available
 		if size, ok := resp.Header["Content-Length"]; ok && len(size) > 0 {
@@ -254,7 +254,7 @@ func (g *RSSGenerator) getMp3Size(mp3File string) (int, error) {
 	if err != nil {
 		return 0, fmt.Errorf("error getting response for %s: %v", req.URL, err)
 	}
-	defer resp.Body.Close()
+	defer func() { _ = resp.Body.Close() }()
 	if resp.StatusCode != http.StatusOK {
 		return 0, fmt.Errorf("unexpected status code %d for %s", resp.StatusCode, req.URL)
 	}
