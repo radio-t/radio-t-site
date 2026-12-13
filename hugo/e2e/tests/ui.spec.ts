@@ -411,6 +411,28 @@ test('sidebar and search work without replaceChildren (Chrome < 86, Firefox < 78
   await expect(page.locator('.page-search-list-item')).toHaveCount(0);
 });
 
+// remark42 down or blocked: the pages work without it and raise no JS error (the guard fails on one)
+test('the site works with remark42 unreachable', async ({ page }) => {
+  let finds = 0;
+  await page.route('https://remark42.radio-t.com/**', (route) => {
+    if (new URL(route.request().url()).pathname === '/api/v1/find') finds++;
+    return route.abort();
+  });
+  await page.goto('/');
+  await page.waitForLoadState('load');
+  const avatars = page.locator('.comments-counter-avatars').first();
+  await avatars.scrollIntoViewIfNeeded();
+  await expect.poll(() => finds).toBeGreaterThan(0);
+  // the failed request lets the strip go back to its idle state, so a later visit tries again
+  await expect(avatars).not.toHaveAttribute('data-loaded');
+  await expect(avatars).not.toHaveClass(/\bloaded\b/);
+
+  await page.goto('/p/2026/11/28/podcast-1040/');
+  await page.waitForLoadState('load');
+  await page.locator('[data-controller="theme"]').click();
+  await expect.poll(() => page.evaluate(() => (window as any).remark_config.theme)).toBe('dark');
+});
+
 test('external links open in a new tab', async ({ page }) => {
   await page.goto('/p/2026/11/28/podcast-1040/');
   await settle(page);

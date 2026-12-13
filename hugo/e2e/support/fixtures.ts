@@ -31,9 +31,12 @@ export const test = base.extend<{ theme: Theme; frozenClock: boolean; guard: voi
       else await page.clock.install({ time: NOW });
       page.on('pageerror', (e) => errors.push(`pageerror: ${e.message}`));
       page.on('console', (m) => {
-        // aborted third-party requests are reported via `unexpected` instead; <link rel=preconnect>
-        // bypasses page.route, and without network WebKit logs its DNS failure (/1000/ page)
-        const noise = /Failed to load resource|ERR_BLOCKED_BY_CLIENT|Failed to preconnect/;
+        // a request that fails is not a JS error: the browser logs it as "Failed to load resource",
+        // or in Firefox as a failed CORS request when it is cross-origin, and an unstubbed
+        // third-party request is caught by `unexpected`; <link rel=preconnect> bypasses page.route,
+        // and without network WebKit logs its DNS failure (/1000/ page)
+        const noise =
+          /Failed to load resource|ERR_BLOCKED_BY_CLIENT|Failed to preconnect|CORS request did not succeed/;
         if (m.type() === 'error' && !noise.test(m.text()))
           errors.push(`console.error: ${m.text()}`);
       });
