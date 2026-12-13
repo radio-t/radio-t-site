@@ -1,4 +1,5 @@
 import { test, expect, settle } from '../support/fixtures';
+import { LAST_COMMENTS } from '../support/stubs';
 
 // In-place navigation (src/js/nav.js: page swaps without reload) and quicklink (prefetch of links in viewport).
 
@@ -150,6 +151,25 @@ test.describe('in-place navigation', () => {
     await expect(page).toHaveURL(/podcast-1039\/$/);
     const ext = page.locator('.post-podcast-content a[href^="http"]').first();
     await expect(ext).toHaveAttribute('target', '_blank');
+  });
+
+  test('the sidebar shows comments posted since the previous page', async ({ page }) => {
+    let fresh = false;
+    const posted = { ...LAST_COMMENTS[0], id: 'new', text: '<p>Новый комментарий</p>' };
+    await page.route('https://remark42.radio-t.com/api/v1/last/**', (route) =>
+      route.fulfill({ json: fresh ? [posted, ...LAST_COMMENTS] : LAST_COMMENTS })
+    );
+    await page.goto('/');
+    await settle(page);
+    await markDocument(page);
+    const first = page.locator('.last-comments-text a').first();
+    await expect(first).not.toHaveText('Новый комментарий');
+
+    fresh = true;
+    await page.locator('a[href="/p/2026/11/21/podcast-1039/"]').first().click();
+    await expect(page).toHaveURL(/\/p\/2026\/11\/21\/podcast-1039\/$/);
+    expect(await isSameDocument(page)).toBe(true);
+    await expect(first).toHaveText('Новый комментарий');
   });
 });
 

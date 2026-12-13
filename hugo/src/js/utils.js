@@ -40,15 +40,32 @@ export function composeTime(time) {
   return new Date(Number.isFinite(seconds) ? seconds * 1000 : 0).toISOString().substr(11, 8);
 }
 
-export function getTextSnippet(html) {
-  const LENGTH = 120;
-  const tmp = document.createElement('div');
-  tmp.innerHTML = html.replace('</p><p>', ' ').replace(/src=".*"/, '');
+// the characters of `text` as a reader sees them, so that a cut keeps a flag or an emoji with a skin
+// tone whole; by code point in browsers without Intl.Segmenter
+function graphemes(text) {
+  if (typeof Intl === 'undefined' || !Intl.Segmenter) return Array.from(text);
+  return Array.from(
+    new Intl.Segmenter('ru', { granularity: 'grapheme' }).segment(text),
+    (s) => s.segment
+  );
+}
 
-  const result = tmp.innerText || '';
-  const snippet = result.substr(0, LENGTH);
+// what the sidebar shows for a comment that has pictures and no text
+export const PICTURE_SNIPPET = '[картинка]';
 
-  return snippet.length === LENGTH && result.length !== LENGTH ? `${snippet}...` : snippet;
+// The start of a comment's text for the sidebar: at most `length` characters, its paragraphs and
+// lines joined by spaces. The HTML is parsed into a document of its own, which loads none of its
+// pictures and runs nothing.
+export function getTextSnippet(html, length = 120) {
+  const doc = new DOMParser().parseFromString(html, 'text/html');
+  doc.querySelectorAll('br').forEach((br) => br.replaceWith(' '));
+  doc
+    .querySelectorAll('p, li, pre, blockquote, h1, h2, h3, h4, h5, h6, tr, td, th')
+    .forEach((el) => el.append(' '));
+  const text = doc.body.textContent.replace(/\s+/g, ' ').trim();
+  if (!text) return doc.querySelector('img') ? PICTURE_SNIPPET : '';
+  const chars = graphemes(text);
+  return chars.length > length ? `${chars.slice(0, length).join('').trimEnd()}…` : text;
 }
 
 // Appends an async classic <script> (was scriptjs `$script.get`).
