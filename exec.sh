@@ -1,8 +1,8 @@
 #!/bin/sh
-cd /srv/hugo
+cd /srv/hugo || exit 1
 echo " === copy frontend ==="
-cp -rf /app/static/build /srv/hugo/static/
-cp -rf /app/data/manifest.json /srv/hugo/data/
+cp -Rf /app/static/build /srv/hugo/static/
+cp -Rf /app/data/manifest.json /srv/hugo/data/
 echo " === generate pages ==="
 if [ "$DO_NOT_MINIFY_HUGO" != "true" ]; then
   echo " === build with minify ==="

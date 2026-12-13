@@ -83,6 +83,17 @@ func TestRSSGenerator_getMp3Size(t *testing.T) {
 			_, _ = w.Write([]byte("Hello world"))
 			return
 		}
+		if r.URL.Path == "/dropped.mp3" && r.Method == "HEAD" {
+			w.WriteHeader(http.StatusMethodNotAllowed)
+			return
+		}
+		if r.URL.Path == "/dropped.mp3" && r.Method == "GET" {
+			conn, _, err := w.(http.Hijacker).Hijack()
+			if assert.NoError(t, err) {
+				_ = conn.Close()
+			}
+			return
+		}
 		w.WriteHeader(http.StatusNotFound)
 	}))
 	defer testServer.Close()
@@ -106,6 +117,11 @@ func TestRSSGenerator_getMp3Size(t *testing.T) {
 		assert.Equal(t, 11, size)
 	})
 
+	// regression: a deferred close of the HEAD body read the GET response, nil on a failed GET
+	t.Run("GET fails after HEAD without size", func(t *testing.T) {
+		_, err := g.getMp3Size("dropped.mp3")
+		require.Error(t, err)
+	})
 }
 
 func TestRSSGenerator_createItemData(t *testing.T) {
