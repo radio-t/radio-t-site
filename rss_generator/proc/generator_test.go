@@ -83,6 +83,12 @@ func TestRSSGenerator_getMp3Size(t *testing.T) {
 			_, _ = w.Write([]byte("Hello world"))
 			return
 		}
+		if r.URL.Path == "/chunked.mp3" && r.Method == "GET" {
+			_, _ = w.Write([]byte("Hello"))
+			w.(http.Flusher).Flush()
+			_, _ = w.Write([]byte(" world"))
+			return
+		}
 		if r.URL.Path == "/dropped.mp3" && r.Method == "HEAD" {
 			w.WriteHeader(http.StatusMethodNotAllowed)
 			return
@@ -115,6 +121,13 @@ func TestRSSGenerator_getMp3Size(t *testing.T) {
 		size, err := g.getMp3Size("other-file.mp3")
 		require.NoError(t, err)
 		assert.Equal(t, 11, size)
+	})
+
+	// regression: a chunked GET reported the unknown length as -1, written into the feed as length="-1"
+	t.Run("chunked GET has unknown size", func(t *testing.T) {
+		size, err := g.getMp3Size("chunked.mp3")
+		require.NoError(t, err)
+		assert.Equal(t, 0, size)
 	})
 
 	// regression: a deferred close of the HEAD body read the GET response, nil on a failed GET
@@ -566,4 +579,42 @@ func TestRSSGenerator_SaveEscapedSubtitle(t *testing.T) {
 	require.NoError(t, xml.Unmarshal(res, &parsed), "generated feed is not well-formed XML")
 	require.Len(t, parsed.Items, 1)
 	assert.Equal(t, subtitle, parsed.Items[0].Subtitle, "subtitle should decode back to the original text")
+}
+
+func TestRSSGenerator_SaveEnclosureLength(t *testing.T) {
+	tbl := []struct {
+		name   string
+		size   int
+		length string
+	}{
+		{name: "known size", size: 1234, length: "1234"},
+		{name: "unknown size", size: 0, length: "0"},
+	}
+
+	for _, tt := range tbl {
+		t.Run(tt.name, func(t *testing.T) {
+			g := RSSGenerator{RssRootLocation: t.TempDir()}
+			data := FeedData{FeedTitle: "Радио-Т", Items: []ItemData{{
+				Title:        "Радио-Т 869",
+				EnclosureURL: "https://cdn.radio-t.com/rt_podcast869.mp3",
+				FileSize:     tt.size,
+			}}}
+			require.NoError(t, g.Save(FeedConfig{Name: "test-feed"}, data))
+
+			res, err := os.ReadFile(filepath.Join(g.RssRootLocation, "test-feed.rss"))
+			require.NoError(t, err)
+
+			var parsed struct {
+				Items []struct {
+					Enclosure struct {
+						Length *string `xml:"length,attr"`
+					} `xml:"enclosure"`
+				} `xml:"channel>item"`
+			}
+			require.NoError(t, xml.Unmarshal(res, &parsed))
+			require.Len(t, parsed.Items, 1)
+			require.NotNil(t, parsed.Items[0].Enclosure.Length, "enclosure must carry a length attribute")
+			assert.Equal(t, tt.length, *parsed.Items[0].Enclosure.Length)
+		})
+	}
 }

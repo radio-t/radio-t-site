@@ -38,7 +38,7 @@ var rssTemplate = `<?xml version="1.0" encoding="utf-8"?>
 		<itunes:summary><![CDATA[{{.Summary -}}]]></itunes:summary>
 		{{- end}}
 		<itunes:image href="{{.Image}}" />
-		<enclosure url="{{.EnclosureURL}}" type="audio/mp3" {{ if .FileSize -}} length="{{.FileSize}}"{{- end }} />
+		<enclosure url="{{.EnclosureURL}}" type="audio/mp3" length="{{.FileSize}}" />
 		<author>podcast@radio-t.com (Umputun, Bobuk, Ksenks, Alek.sys)</author>
 		<itunes:explicit>no</itunes:explicit>
 		<itunes:subtitle>{{.ItunesSubtitle}}</itunes:subtitle>

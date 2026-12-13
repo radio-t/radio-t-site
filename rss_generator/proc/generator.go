@@ -259,7 +259,7 @@ func (g *RSSGenerator) getMp3Size(mp3File string) (int, error) {
 	if resp.StatusCode != http.StatusOK {
 		return 0, fmt.Errorf("unexpected status code %d for %s", resp.StatusCode, req.URL)
 	}
-	return int(resp.ContentLength), nil
+	return int(max(resp.ContentLength, 0)), nil // -1 means unknown; feeds write 0 for an unknown length
 }
 
 // htmlToPlainText converts HTML content to plain text
