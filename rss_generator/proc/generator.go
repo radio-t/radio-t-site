@@ -3,6 +3,7 @@ package proc
 import (
 	"bytes"
 	"fmt"
+	"io"
 	"log"
 	"net/http"
 	"os"
@@ -233,7 +234,7 @@ func (g *RSSGenerator) getMp3Size(mp3File string) (int, error) {
 	if err != nil {
 		return 0, fmt.Errorf("error getting response for %s: %v", req.URL, err)
 	}
-	defer func() { _ = resp.Body.Close() }()
+	defer func(body io.Closer) { _ = body.Close() }(resp.Body)
 	if resp.StatusCode == http.StatusOK {
 		// check if Content-Length header is available
 		if size, ok := resp.Header["Content-Length"]; ok && len(size) > 0 {
@@ -254,7 +255,7 @@ func (g *RSSGenerator) getMp3Size(mp3File string) (int, error) {
 	if err != nil {
 		return 0, fmt.Errorf("error getting response for %s: %v", req.URL, err)
 	}
-	defer func() { _ = resp.Body.Close() }()
+	defer func(body io.Closer) { _ = body.Close() }(resp.Body)
 	if resp.StatusCode != http.StatusOK {
 		return 0, fmt.Errorf("unexpected status code %d for %s", resp.StatusCode, req.URL)
 	}
