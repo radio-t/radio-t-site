@@ -8,6 +8,7 @@
 set -e
 npm run build
 hugo --minify
-printf '/*\n  X-Robots-Tag: noindex\n' > public/_headers
+# noindex only the pages.dev hosts: a bare /* rule also covers custom domains attached to the project
+printf 'https://:project.pages.dev/*\n  X-Robots-Tag: noindex\n\nhttps://:version.:project.pages.dev/*\n  X-Robots-Tag: noindex\n' > public/_headers
 pip install pytoml mistune==0.8.4
 ./generate_rss.py --save-to=public
