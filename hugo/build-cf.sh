@@ -8,5 +8,6 @@
 set -e
 npm run build
 hugo --minify
+printf '/*\n  X-Robots-Tag: noindex\n' > public/_headers
 pip install pytoml mistune==0.8.4
 ./generate_rss.py --save-to=public
