@@ -1,0 +1,25 @@
+{
+  "findings": [
+    {
+      "file": "hugo/src/js/controllers/avatars_controller.js",
+      "line": 38,
+      "end_line": 39,
+      "severity": "minor",
+      "confidence": 85,
+      "title": "Avatar retry cleanup clears only the original element",
+      "body": "The pre-existing navigation cache copies `data-loaded` while the request is pending. If the reader opens a post before `/api/v1/find` fails, the new catch clears the detached element. Back restores the cached copy with `data-loaded=true`, so `onceVisible` skips it.\nImpact: The avatar strip stays empty without retrying when the reader returns via Back after Remark42 recovers.",
+      "fix": "Set `data-loaded` after the avatar strip finishes rendering so a snapshot taken during loading remains eligible to retry.",
+      "lenses": ["adversarial"]
+    },
+    {
+      "file": "hugo/e2e/tests/ui.spec.ts",
+      "line": 386,
+      "severity": "minor",
+      "confidence": 95,
+      "title": "The outage test comment narrates its assertions",
+      "body": "The supplied AGENTS.md allows a test comment only to name the defect a regression test pins. This comment restates the idle-state assertions.\nImpact: The new test departs from the project's test-comment convention.",
+      "fix": "Remove the inline comment.",
+      "lenses": ["adversarial"]
+    }
+  ]
+}

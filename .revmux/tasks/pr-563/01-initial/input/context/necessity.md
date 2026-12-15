@@ -1,0 +1,3 @@
+# Necessity (evidence)
+
+Classification: real defect. When remark42 is down or blocked (ad blockers commonly block it), master throws `Cannot read properties of undefined (reading 'changeTheme')` from comments_embed_controller.changeTheme on every theme toggle on a post page, and every avatar strip that scrolls into view leaves an unhandled `Failed to fetch` rejection; both reach Sentry. No existing flag or path covers it. Change is proportional (two guarded calls, one try/catch) plus deletion of a SCSS partial whose selectors (`.remark42__last-comments #remark42 ...`) match nothing in the current templates. No linked issue; author is a long-standing regular contributor.

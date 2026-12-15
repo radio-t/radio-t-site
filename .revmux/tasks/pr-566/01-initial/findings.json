@@ -1,0 +1,164 @@
+{
+  "scope": {
+    "task": "pr-566",
+    "run": "01-initial",
+    "scope_path": "/Users/umputun/dev.umputun/radio-t.com/radio-t-site/.revmux/tasks/pr-566/01-initial/input/scope.md"
+  },
+  "sources": {
+    "expected": 4,
+    "reported": 4,
+    "degraded": [],
+    "agents": [
+      {
+        "name": "bugs+impl",
+        "lenses": [
+          "bugs",
+          "impl"
+        ],
+        "executor": "claude",
+        "requested_model": "opus",
+        "actual_model": "claude-opus-5-5",
+        "effort": "xhigh",
+        "tokens": 306453,
+        "raised": 1,
+        "degraded": false
+      },
+      {
+        "name": "arch+quality",
+        "lenses": [
+          "architecture",
+          "quality"
+        ],
+        "executor": "claude",
+        "requested_model": "opus",
+        "actual_model": "claude-opus-5-5",
+        "effort": "xhigh",
+        "tokens": 299258,
+        "raised": 1,
+        "degraded": false
+      },
+      {
+        "name": "docs+tests",
+        "lenses": [
+          "docs",
+          "tests",
+          "comments"
+        ],
+        "executor": "claude",
+        "requested_model": "opus",
+        "actual_model": "claude-opus-5-5",
+        "effort": "xhigh",
+        "tokens": 223643,
+        "raised": 1,
+        "degraded": false
+      },
+      {
+        "name": "adversarial-codex",
+        "lenses": [
+          "adversarial"
+        ],
+        "executor": "codex",
+        "requested_model": "gpt-6.2-sol",
+        "actual_model": "gpt-6.2-sol",
+        "effort": "xhigh",
+        "tokens": 68541,
+        "raised": 0,
+        "degraded": false
+      }
+    ]
+  },
+  "findings": [
+    {
+      "id": "docs+tests-1",
+      "file": "hugo/build-cf.sh",
+      "line": 11,
+      "end_line": 0,
+      "severity": "minor",
+      "confidence": 80,
+      "title": "No comment says the `/*` noindex rule covers every host on the Pages project, or that production isn't on Pages",
+      "body": "The new line `printf '/*\\n  X-Robots-Tag: noindex\\n' \u003e public/_headers` adds `noindex` to every response from the radio-t-site Pages project. Per the Cloudflare `_headers` docs, a path rule (`/*`) applies to every host of the project, custom domains included. So the line is safe only because production radio-t.com is built by the repo-root Dockerfile and served by nginx, not by Pages. Nothing in the script says this. Its header (lines 3-6) still just reads `# build site on cloudflare pages`, which reads like the site's main build. No README or CLAUDE.md in the repo documents the Pages project's role either, so this script is the only place a reader could learn it.\n\nPrecedent: the same author's #559 put the index-blocking Netlify build at hugo/netlify.toml:1-2, next to `Production is built by the repo-root Dockerfile, not Netlify.` (git blame c06a2b7d). build-cf.sh now does the same kind of index blocking without the matching note.\n\nImpact: build-cf.sh diverges from the netlify.toml precedent, so a maintainer reading it gets no warning that the `/*` noindex covers every host on the Pages project. Attaching radio-t.com, or any domain meant to rank, as a Pages custom domain is a dashboard-only action, and radio-t.com DNS is already on Cloudflare. If someone did that, every page on the domain would be served with `X-Robots-Tag: noindex`, and deindexing takes weeks to recover from.",
+      "fix": "Add a comment above line 11 in the style of netlify.toml, for example: `# Pages serves only the radio-t-site.pages.dev mirror and PR previews; production radio-t.com is built by the repo-root Dockerfile. '/*' applies to every host of this Pages project, custom domains included.` Alternatively, scope the rule to `https://:project.pages.dev/*` and `https://:version.:project.pages.dev/*` as Cloudflare documents, so the constraint is built into the rule itself.",
+      "sources": [
+        "docs+tests"
+      ],
+      "lenses": [
+        "docs",
+        "comments"
+      ],
+      "verdict": "refined",
+      "reason": "Real: build-cf.sh:11 adds a project-wide /* noindex with no note that Pages isn't production, breaking the same author's netlify.toml:1-2 precedent (#559); no README/CLAUDE.md documents the Pages project's role either."
+    }
+  ],
+  "open_questions": [
+    {
+      "id": "bugs+impl-1",
+      "file": "hugo/build-cf.sh",
+      "line": 11,
+      "end_line": 0,
+      "severity": "minor",
+      "confidence": 60,
+      "title": "`/*` noindex applies to every host of the Pages project, including custom domains, not only pages.dev mirrors and previews",
+      "body": "The goal is to stop indexing of the Pages previews and the radio-t-site.pages.dev mirror. Line 11 instead writes a path-only rule, `/*` → `X-Robots-Tag: noindex`, into public/_headers. Cloudflare's headers docs show path-only rules matching on custom domains too (their table matches `/static/*` against `https://custom.domain/static/image.jpg`). So the header goes on every response the project serves, on every host attached to it.\n\nFor preview hosts the rule adds nothing: Cloudflare already sends `X-Robots-Tag: noindex` on preview deployments without it. The only host this rule usefully changes is radio-t-site.pages.dev. The extra reach falls on any custom domain the project serves now or later.\n\nThe question for the author: is the Pages project ever meant to serve radio-t.com or another real domain, for example as a failover? Nothing in the repo or git history answers this, and the dashboard can't be checked from here. There is a hint that it could be: unlike netlify.toml, which builds with `--baseURL \"$DEPLOY_PRIME_URL\"`, build-cf.sh builds with the production baseurl `https://radio-t.com` (hugo/config.toml:4). That makes the Pages output a ready drop-in copy of production.\n\nIf radio-t.com's DNS were ever pointed at this project, for example during a Hetzner outage, every page and feed would carry noindex. Google would start dropping radio-t.com, and deindexing takes weeks to recover. If the project is only ever a pages.dev mirror, the current form is fine.\n\nThe host-scoped form that Cloudflare documents for exactly this purpose covers both pages.dev cases at no extra cost and leaves custom domains untouched.",
+      "fix": "",
+      "sources": [
+        "bugs+impl"
+      ],
+      "lenses": [
+        "impl"
+      ],
+      "verdict": "",
+      "reason": ""
+    },
+    {
+      "id": "arch+quality-1",
+      "file": "hugo/build-cf.sh",
+      "line": 11,
+      "end_line": 0,
+      "severity": "minor",
+      "confidence": 55,
+      "title": "noindex rule is path-scoped (/*), so it covers every host the Pages project serves, not just *.pages.dev",
+      "body": "The new line writes `_headers` with the rule `/*` → `X-Robots-Tag: noindex`. Per the Cloudflare Pages headers docs, a path-only rule applies to every host of the project, custom domains included. The documented way to block only the pages.dev hosts is `https://:project.pages.dev/*` plus `https://:version.:project.pages.dev/*`. Preview hosts already get `X-Robots-Tag: noindex` from Cloudflare (verified on 62dfac87.radio-t-site.pages.dev and build-failure-fixes.radio-t-site.pages.dev). In practice, then, this line adds noindex to radio-t-site.pages.dev and to any custom domain attached to the radio-t-site project.\n\nThe decision for the maintainer: is the Pages project only a non-indexable mirror, or could it ever serve a real domain? Examples are a custom domain attached in the dashboard, or a failover for radio-t.com, which the maintainers keep buildable (0a88d550 fixed its HUGO_VERSION). Whether a custom domain is attached can only be checked in the dashboard. If one is attached, or ever gets attached, that domain is served with noindex on every page and drops out of search; recovery from deindexing takes weeks. Nothing in build-cf.sh warns about this.\n\nTrade-off: a host-scoped rule needs two lines and keeps the Pages project usable as an indexable fallback later. The `/*` form is simpler and correct as long as the project never serves anything but pages.dev hosts. Today radio-t.com is served by nginx, not Pages, so production is unaffected.",
+      "fix": "",
+      "sources": [
+        "arch+quality"
+      ],
+      "lenses": [
+        "architecture"
+      ],
+      "verdict": "",
+      "reason": ""
+    }
+  ],
+  "pre_existing": [],
+  "immaterial": [],
+  "rejected": [],
+  "stats": {
+    "started_at": "2026-12-14T05:07:42.050477-06:00",
+    "finished_at": "2026-12-14T05:10:22.271786-06:00",
+    "duration_ms": 160221,
+    "tokens": 1059772,
+    "stages": [
+      {
+        "name": "find",
+        "duration_ms": 100399,
+        "tokens": 897895
+      },
+      {
+        "name": "synthesis",
+        "duration_ms": 19163,
+        "tokens": 17251,
+        "executor": "claude",
+        "model": "opus",
+        "effort": "xhigh"
+      },
+      {
+        "name": "verify",
+        "duration_ms": 40656,
+        "tokens": 144626,
+        "executor": "claude",
+        "model": "opus",
+        "effort": "xhigh"
+      }
+    ]
+  }
+}

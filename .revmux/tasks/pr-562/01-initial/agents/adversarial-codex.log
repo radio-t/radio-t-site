@@ -1,0 +1,44 @@
+{
+  "findings": [
+    {
+      "file": "hugo/src/js/components/LastComments.jsx",
+      "line": 54,
+      "severity": "minor",
+      "confidence": 95,
+      "title": "The sidebar fetches comments before navigation checks the destination",
+      "body": "The existing `nav:visit` listener runs before `nav.js` decides whether it can swap in the destination. With `fresh: true`, it starts a new Remark42 request even for standalone destinations such as `/1000/`, which trigger a full page load and have no sidebar. The existing standalone navigation test confirms that fallback path. At the merge base, the request used the already-populated JavaScript cache.\nImpact: Opening the `/1000/` link from episode 1000 after the initial sidebar fetch has settled starts an unnecessary `/api/v1/last/30` request.",
+      "fix": "Keep the initial update and refresh on `nav:render`, which fires after a successful in-place swap.",
+      "lenses": ["adversarial"]
+    },
+    {
+      "file": "hugo/src/js/utils.js",
+      "line": 65,
+      "severity": "minor",
+      "confidence": 95,
+      "title": "Snippet extraction includes the body of closed disclosure sections",
+      "body": "Remark42's Markdown help documents closed `<details>` sections, and its formatter test confirms the resulting HTML reaches comment consumers with the folded text intact. `doc.body.textContent` extracts that text alongside the summary. This defect is pre-existing because `innerText` on the old detached div also returned descendant text. [HTML Standard](https://html.spec.whatwg.org/multipage/dom.html#the-innertext-idl-attribute)\nImpact: A comment that starts with a closed spoiler can reveal its folded text in the sidebar before the reader opens it.",
+      "fix": "Keep the first summary of each closed `<details>` element and omit its folded body before extracting the snippet.",
+      "lenses": ["adversarial"]
+    },
+    {
+      "file": "hugo/src/js/utils.js",
+      "line": 65,
+      "severity": "minor",
+      "confidence": 95,
+      "title": "Whitespace normalization replaces nonbreaking spaces",
+      "body": "The HTML parser decodes `&nbsp;` to U+00A0. The new `\\s+` replacement then turns it into an ordinary space. The previous detached-div extraction preserved that character. [Unicode Line Breaking Algorithm](https://www.unicode.org/reports/tr14/#GL)\nImpact: A snippet containing `64&nbsp;ГБ` can wrap between the value and its unit when it reaches the edge of the sidebar.",
+      "fix": "Normalize ordinary HTML whitespace while preserving nonbreaking spaces.",
+      "lenses": ["adversarial"]
+    },
+    {
+      "file": "hugo/src/js/utils.js",
+      "line": 56,
+      "severity": "minor",
+      "confidence": 98,
+      "title": "The documented snippet limit omits the ellipsis",
+      "body": "[docs] The comment describes `length` as the maximum result length. The function can retain that many text characters and then append an ellipsis, which the new UI test explicitly expects.\nImpact: A comment starting with 121 letters produces a 121-character snippet under the documented 120-character maximum.",
+      "fix": "Document `length` as the text budget before the ellipsis.",
+      "lenses": ["adversarial"]
+    }
+  ]
+}

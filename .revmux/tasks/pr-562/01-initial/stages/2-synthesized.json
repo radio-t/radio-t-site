@@ -1,0 +1,213 @@
+{
+  "scope": {
+    "task": "",
+    "run": "",
+    "scope_path": ""
+  },
+  "sources": {
+    "expected": 4,
+    "reported": 4,
+    "degraded": [],
+    "agents": [
+      {
+        "name": "bugs+impl",
+        "lenses": [
+          "bugs",
+          "impl"
+        ],
+        "executor": "claude",
+        "requested_model": "opus",
+        "actual_model": "claude-opus-5-5",
+        "effort": "xhigh",
+        "tokens": 740735,
+        "raised": 0,
+        "degraded": false
+      },
+      {
+        "name": "arch+quality",
+        "lenses": [
+          "architecture",
+          "quality"
+        ],
+        "executor": "claude",
+        "requested_model": "opus",
+        "actual_model": "claude-opus-5-5",
+        "effort": "xhigh",
+        "tokens": 755254,
+        "raised": 1,
+        "degraded": false
+      },
+      {
+        "name": "docs+tests",
+        "lenses": [
+          "docs",
+          "tests",
+          "comments"
+        ],
+        "executor": "claude",
+        "requested_model": "opus",
+        "actual_model": "claude-opus-5-5",
+        "effort": "xhigh",
+        "tokens": 725827,
+        "raised": 1,
+        "degraded": false
+      },
+      {
+        "name": "adversarial-codex",
+        "lenses": [
+          "adversarial"
+        ],
+        "executor": "codex",
+        "requested_model": "gpt-6.2-sol",
+        "actual_model": "gpt-6.2-sol",
+        "effort": "xhigh",
+        "tokens": 117095,
+        "raised": 4,
+        "degraded": false
+      }
+    ]
+  },
+  "findings": [
+    {
+      "id": "adversarial-codex-4",
+      "file": "hugo/src/js/utils.js",
+      "line": 56,
+      "end_line": 0,
+      "severity": "minor",
+      "confidence": 98,
+      "title": "The documented snippet limit omits the ellipsis",
+      "body": "[docs] The comment describes `length` as the maximum result length. The function can retain that many text characters and then append an ellipsis, which the new UI test explicitly expects.\nImpact: A comment starting with 121 letters produces a 121-character snippet under the documented 120-character maximum.",
+      "fix": "Document `length` as the text budget before the ellipsis.",
+      "sources": [
+        "adversarial-codex"
+      ],
+      "lenses": [
+        "adversarial"
+      ],
+      "verdict": "",
+      "reason": ""
+    },
+    {
+      "id": "adversarial-codex-1",
+      "file": "hugo/src/js/components/LastComments.jsx",
+      "line": 54,
+      "end_line": 0,
+      "severity": "minor",
+      "confidence": 95,
+      "title": "The sidebar fetches comments before navigation checks the destination",
+      "body": "The existing `nav:visit` listener runs before `nav.js` decides whether it can swap in the destination. With `fresh: true`, it starts a new Remark42 request even for standalone destinations such as `/1000/`, which trigger a full page load and have no sidebar. The existing standalone navigation test confirms that fallback path. At the merge base, the request used the already-populated JavaScript cache.\nImpact: Opening the `/1000/` link from episode 1000 after the initial sidebar fetch has settled starts an unnecessary `/api/v1/last/30` request.",
+      "fix": "Keep the initial update and refresh on `nav:render`, which fires after a successful in-place swap.",
+      "sources": [
+        "adversarial-codex"
+      ],
+      "lenses": [
+        "adversarial"
+      ],
+      "verdict": "",
+      "reason": ""
+    },
+    {
+      "id": "adversarial-codex-3",
+      "file": "hugo/src/js/utils.js",
+      "line": 65,
+      "end_line": 0,
+      "severity": "minor",
+      "confidence": 95,
+      "title": "Whitespace normalization replaces nonbreaking spaces",
+      "body": "The HTML parser decodes `\u0026nbsp;` to U+00A0. The new `\\s+` replacement then turns it into an ordinary space. The previous detached-div extraction preserved that character. [Unicode Line Breaking Algorithm](https://www.unicode.org/reports/tr14/#GL)\nImpact: A snippet containing `64\u0026nbsp;ГБ` can wrap between the value and its unit when it reaches the edge of the sidebar.",
+      "fix": "Normalize ordinary HTML whitespace while preserving nonbreaking spaces.",
+      "sources": [
+        "adversarial-codex"
+      ],
+      "lenses": [
+        "adversarial"
+      ],
+      "verdict": "",
+      "reason": ""
+    },
+    {
+      "id": "docs+tests-1",
+      "file": "hugo/e2e/tests/ui.spec.ts",
+      "line": 168,
+      "end_line": 206,
+      "severity": "minor",
+      "confidence": 80,
+      "title": "The code-point fallback for browsers without Intl.Segmenter is never tested, unlike the existing replaceChildren fallback test",
+      "body": "`graphemes()` in hugo/src/js/utils.js:46 falls back to `Array.from(text)` (code points) when `Intl.Segmenter` is missing. Segmenter shipped in Chrome 87, Firefox 125 and Safari 14.1, all newer than the vite TARGET (chrome80/firefox72/safari14), so real supported users (Firefox 72–124, Chrome 80–86, Safari 14.0) take this branch. Every e2e project runs on browsers that have Segmenter (playwright.config.ts: Desktop Chrome/Firefox/Safari), and nothing removes it. The new test's flag case (`ж×119🇺🇦👍🏽` expecting `ж×119🇺🇦…`) would give `ж×119🇺…` under the fallback, so it cannot be exercising that branch. The project already tests fallbacks for APIs newer than the target by deleting them: ui.spec.ts:395 `sidebar and search work without replaceChildren (Chrome \u003c 86, Firefox \u003c 78)` removes `replaceChildren` with `addInitScript` and checks that the sidebar still renders. The new fallback gets no such test.\n\nImpact: if the fallback goes back to UTF-16 slicing (`text.slice`/`substr`, the emoji-in-half bug this PR fixes), or if it throws, Firefox 72–124 users see a garbled or blank sidebar while CI stays green. This also breaks from the precedent at ui.spec.ts:395 for testing fallbacks to APIs newer than the target.",
+      "fix": "Add a test like ui.spec.ts:395: `await context.addInitScript(() =\u003e { delete (Intl as any).Segmenter; })`, route /api/v1/last/** to a comment `\u003cp\u003e${'ж'.repeat(119)}😀 конец\u003c/p\u003e`, and expect the snippet to be `${'ж'.repeat(119)}😀…`, which keeps the emoji whole with no lone surrogate.",
+      "sources": [
+        "docs+tests"
+      ],
+      "lenses": [
+        "tests"
+      ],
+      "verdict": "",
+      "reason": ""
+    },
+    {
+      "id": "arch+quality-1",
+      "file": "hugo/src/js/utils.js",
+      "line": 54,
+      "end_line": 0,
+      "severity": "minor",
+      "confidence": 75,
+      "title": "PICTURE_SNIPPET is exported but nothing outside utils.js imports it",
+      "body": "The change adds `export const PICTURE_SNIPPET = '[картинка]'`, but only `getTextSnippet` in the same file uses it (line 66). Searching `hugo/src` and `hugo/e2e` found no importer. The new e2e test in `hugo/e2e/tests/ui.spec.ts` types the string `'[картинка]'` itself, and no e2e spec imports anything from `src/js`.\n\nThis goes against how the codebase handles exports. Every other export in `utils.js` (getLocalStorage, getUnits, parseTime, composeTime, loadScript, everyWhileVisible, externalLinksInNewTab) is used by at least one other module. Constants and helpers used only inside their own file stay unexported, for example `DIACRITICS`, `escapeRegExp` and `flatten` in `dom.js`. The same change keeps its own helper `graphemes()` unexported too.\n\nImpact: `PICTURE_SNIPPET` looks like a shared string that other code relies on, but nothing does. A maintainer who changes the placeholder has to find the hardcoded copy in `ui.spec.ts` separately.",
+      "fix": "Remove `export` from `PICTURE_SNIPPET` (make it a module-private const like `graphemes`).",
+      "sources": [
+        "arch+quality"
+      ],
+      "lenses": [
+        "architecture",
+        "quality"
+      ],
+      "verdict": "",
+      "reason": ""
+    }
+  ],
+  "open_questions": [],
+  "pre_existing": [
+    {
+      "id": "adversarial-codex-2",
+      "file": "hugo/src/js/utils.js",
+      "line": 65,
+      "end_line": 0,
+      "severity": "minor",
+      "confidence": 95,
+      "title": "Snippet extraction includes the body of closed disclosure sections",
+      "body": "Remark42's Markdown help documents closed `\u003cdetails\u003e` sections, and its formatter test confirms the resulting HTML reaches comment consumers with the folded text intact. `doc.body.textContent` extracts that text alongside the summary. This defect is pre-existing because `innerText` on the old detached div also returned descendant text. [HTML Standard](https://html.spec.whatwg.org/multipage/dom.html#the-innertext-idl-attribute)\nImpact: A comment that starts with a closed spoiler can reveal its folded text in the sidebar before the reader opens it.",
+      "fix": "Keep the first summary of each closed `\u003cdetails\u003e` element and omit its folded body before extracting the snippet.",
+      "sources": [
+        "adversarial-codex"
+      ],
+      "lenses": [
+        "adversarial"
+      ],
+      "verdict": "",
+      "reason": ""
+    }
+  ],
+  "immaterial": [],
+  "rejected": [],
+  "stats": {
+    "started_at": "0001-01-01T00:00:00Z",
+    "finished_at": "0001-01-01T00:00:00Z",
+    "duration_ms": 0,
+    "tokens": 2356325,
+    "stages": [
+      {
+        "name": "find",
+        "duration_ms": 228219,
+        "tokens": 2338911
+      },
+      {
+        "name": "synthesis",
+        "duration_ms": 19780,
+        "tokens": 17414,
+        "executor": "claude",
+        "model": "opus",
+        "effort": "xhigh"
+      }
+    ]
+  }
+}
