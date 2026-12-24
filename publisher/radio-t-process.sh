@@ -28,7 +28,7 @@ echo "selected file: ${selectedFile}, episode number: ${episodeNumber}"
 
 say -v Alex "starting processing for episode $episodeNumber"
 cd ~/dev.umputun/radio-t.com/radio-t-site/publisher
-make proc-mp3 FILE=${selectedFile}
+make proc-mp3 FILE="${selectedFile}"
 echo "done"
 
 osascript -e "display notification \"processing completed for $episodeNumber\" with title \"RADIO-T\""
