@@ -9,3 +9,4 @@ publisher/target/
 .idea
 rss_generator/target/
 .claude/
+.revmux/tasks/
